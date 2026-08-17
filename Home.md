@@ -1,7 +1,9 @@
 # ZEAL — Zoned, Efficient, Adaptive, Learning heating control
 
 This wiki holds the project definition, decisions log, and design docs for
-ZEAL (formerly "ASHP Zone Control"), a Home Assistant custom integration
+ZEAL — a working name, still draft pre-v1, though the code now matches:
+domain `zeal`, folder `custom_components/zeal/`), a Home Assistant custom
+integration
 for zone-based heating control. If you just want to **install and use**
 the integration, see the [README](https://github.com/Buster1959/ZEAL#readme)
 and [TEST_PLAN.md](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md)
@@ -39,6 +41,10 @@ being the default assumption once v1 ships.
 10. [ASHP Cooling v2](10-ASHP-Cooling-v2) — long-term goal: heat+cool
     ASHP support, dew-point interlock for standard radiators, fault-scoping
     for multi-zone/hotel-scale installs
+11. [V2 Future Enhancements](11-V2-Future-Enhancements) — parking lot for
+    undecided ideas (cooling sequence design, open questions) so nothing
+    discussed in conversation gets lost before it's ready to become a
+    real decision
 
 ## Repo vs. wiki — why the split
 

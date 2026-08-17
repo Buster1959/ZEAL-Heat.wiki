@@ -182,6 +182,14 @@ something a safety margin resolves in software.
   reserved in the schema yet, unlike §10.1's capability flags, since the
   design is still this fluid.
 
+See also: [V2 Future Enhancements](11-V2-Future-Enhancements) for the
+room-level cooling *sequence* (pumps, TRV manual/open, ASHP mode) that
+sits alongside this page's dew-point *safety interlock* — related but
+separate design threads, kept on separate pages since one (this page) is
+mostly about protecting standard radiators from condensation, and the
+other is about orchestrating the whole cooling cycle regardless of
+whether any given room even has that problem to worry about.
+
 
 ---
 *Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*

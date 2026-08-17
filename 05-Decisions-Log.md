@@ -91,14 +91,31 @@ fields (`zone_<area_id>`) had no static translation key (different per HA
 install), so HA fell back to raw field names instead of Area friendly
 names — replaced with a single `AreaSelector(multiple=True)` field.
 
-### Dev note: translation/cache staleness during iteration
-Editing `strings.json`/`translations/en.json` is **not** picked up by
-reloading the config entry alone — HA and the browser cache a custom
-integration's translations. Symptoms: `formatjs` `MISSING_VALUE` errors, or
-raw `"Options"` titles with no context. Fix: bump `manifest.json`'s
-`version` on every strings change, do a full HA Core restart (not just
-"Reload"), and hard-refresh the browser tab afterwards — this is also HA's
-own documented advice for testing translation changes.
+### Dev note: `strings.json` alone is not enough — `translations/en.json` is what HA actually loads
+Confirmed via HA's official developer docs (checked 17 Aug 2026, not
+assumed from memory — this is a real, current gotcha, not general
+folklore): **custom integrations do not go through Core's translation
+build step.** `strings.json` is the editable source a developer works
+from, but `translations/en.json` — a full, flat, literal-English copy,
+no `[%key:...%]` placeholder syntax (that syntax is Core-only and silently
+breaks for custom integrations) — is what Home Assistant actually loads
+at runtime. **Both files must be kept in sync by hand, on every edit** —
+there is no build step doing this automatically for a HACS-style
+integration. This was found missing entirely during the 17 Aug 2026
+ZEAL rename (see below) — `translations/en.json` had never been created
+in this project's history, only `strings.json` was ever edited across
+every Options Flow change made in this conversation, meaning the actual
+running integration would very likely have shown raw untranslated keys
+instead of the intended UI text. **Fixed** — `translations/en.json`
+created as a synced copy of `strings.json`.
+
+Separately: editing either file is **not** picked up by reloading the
+config entry alone — HA and the browser cache a custom integration's
+translations. Symptoms: `formatjs` `MISSING_VALUE` errors, or raw
+`"Options"` titles with no context. Fix: bump `manifest.json`'s `version`
+on every strings change, do a full HA Core restart (not just "Reload"),
+and hard-refresh the browser tab afterwards — this is also HA's own
+documented advice for testing translation changes.
 
 ### Heat source pulled forward from §9.2 into the core schema — RESOLVED (implemented)
 **Finding:** `DEFAULT_REENABLE_DELAY` (5 minutes) was a single global
@@ -161,7 +178,107 @@ needing sign-off — **now signed off**.
 clean, but the sandbox this was built in can't run Home Assistant itself.
 First real test is on the Proxmox rig.
 
+### Code-level rename to ZEAL — RESOLVED (implemented, breaking)
+**Finding:** The GitHub repo, README, and wiki all used "ZEAL" as the
+project's display name, but the actual Home Assistant integration code
+(domain string, folder name, `manifest.json`'s `name` field, every class
+name) still used `ashp_zone_control`/`AshpZone*` throughout — the earlier
+decision to defer this (see the original "Rename status" entry, now
+superseded) was to avoid doing it piecemeal.
 
+**Decision:** Did the full code-level rename as one pass, on the
+already-current/fixed source tree rather than the live repo (which, on
+inspection, turned out to be significantly behind — missing
+`coordinator.py`/`sensor.py`/`switch.py` entirely, `manifest.json` still
+carrying the original unfixed `yourusername` placeholder, and the old
+multi-switch `ZONE_SWITCHES` schema). Domain → `zeal`; folder →
+`custom_components/zeal/`; manifest `name` → "ZEAL HVAC System" (a
+descriptive display name, distinct from the plain technical domain slug);
+classes → `ZealCoordinator`, `ZealOverrideSwitch`, `ZealDemandSensor`,
+`ZealConfigFlow`, `ZealOptionsFlow`. Manifest version bumped 0.6.0 → 0.7.0
+to signal the break. **Built**, compile-clean, JSON-valid.
+
+**This is a breaking change**, consistent with the standing pre-v1 policy
+(Home page) — a config entry's domain is part of its stored identity in
+HA, so any existing install under the old `ashp_zone_control` domain does
+not carry forward automatically. The old integration instance must be
+removed and re-added fresh under `zeal`. Given this is still pre-v1 and
+only the one dev instance exists, no formal migration path (e.g. a
+`config_flow` version bump with a migration handler) was built — not
+worth the engineering cost for a single known install at this stage;
+would be reconsidered if there were real installs to protect.
+
+**Naming split, not fully literal:** "ZEAL HVAC System" as requested was
+split into a technical domain (`zeal` — short, matches existing HA
+convention of terse domain slugs) and a separate human-readable display
+name ("ZEAL HVAC System" — used in `manifest.json`'s `name` field and
+anywhere the UI shows the integration's name). This was a judgment call,
+not something explicitly confirmed — flagged here in case the intent was
+for `zeal_hvac_system` (or similar) to be the actual domain slug too.
+
+
+
+### `ZealRoomThermostat` built — replaces highest-TRV-setpoint default and the never-built boost mechanic
+**Context:** planning for v2 cooling (dew-point interlock, physical TRVs
+that can only do heat) surfaced the idea of a per-room "master" virtual
+thermostat that TRVs slave to, rather than TRVs being the source of
+truth. Recognised this would also cleanly replace two existing heating-
+side designs at once: the "room setpoint = highest TRV setpoint" default,
+and the boost/propagation mechanic that had only ever been *planned*
+(Milestone 4) and never built.
+
+**Decision:** build it now, before Milestone 4's scheduler exists and
+this becomes expensive to retrofit onto code that writes directly to N
+TRVs per room. `ZealRoomThermostat` (`climate.py`) — one per active room
+with at least one TRV — is now the room's actual setpoint authority:
+
+- Coordinator's `_evaluate_zone` reads the room's thermostat
+  `target_temperature` (falling back to the old highest-TRV logic only
+  if the entity hasn't finished loading yet, e.g. right after a restart)
+  and respects `hvac_mode == off` as excluding the room from demand,
+  same as the existing per-room `active` toggle.
+- `Coordinator.async_propagate_room_setpoint()` pushes the thermostat's
+  setpoint out to every TRV in the room via `climate.set_temperature`,
+  recording each write in a per-TRV `_last_written_setpoint` map.
+- The tracked-entity state listener now inspects *which* attribute
+  changed on a TRV (not just "something changed, refresh") — if a TRV's
+  `temperature` attribute changed to a value that doesn't match what the
+  Coordinator itself just wrote (the self-write loop guard), it's treated
+  as a genuine manual change: the room's thermostat is updated to match
+  and re-propagated to the room's other TRVs, so a change on any one TRV
+  becomes the room's setpoint everywhere.
+- Setpoint persistence uses HA's standard `RestoreEntity` (already the
+  established pattern for `ZealOverrideSwitch`) rather than a new schema
+  field — no config-entry migration needed for this change, unlike the
+  earlier switch-field rename.
+- `hvac_modes` fixed to `[HEAT, OFF]` for now — `COOL` is deliberately
+  not added yet, since no cooling logic or hardware exists; adding an
+  inert mode to the UI would be confusing at best, unsafe-looking at
+  worst. See the new **V2 Future Enhancements** wiki page for the cooling
+  design this entity will need to grow into.
+
+**Bug caught and fixed during build, not after:** the first draft set
+`_attr_name = "Thermostat"` as a fixed class-level string, paired with
+`_attr_has_entity_name = True` and zone-level device grouping (shared
+with the override switch/demand sensor). Since the *device* name is the
+zone, not the room, every room's thermostat within the same zone would
+have displayed with **identical** friendly names (e.g. two different
+rooms both showing "Ground Floor Thermostat"), indistinguishable in the
+UI except by digging into `unique_id`. Fixed by setting `_attr_name`
+per-instance to include the room name (`"{room_name} Thermostat"`)
+instead of a shared class-level constant. A related `_attr_
+translation_placeholders` line in the same first draft was also dead
+code — that attribute only does anything paired with a `translation_key`
+using `{placeholder}` syntax in `strings.json`, which this entity doesn't
+use (it sets `_attr_name` directly) — removed rather than left as
+non-functional clutter.
+
+**Manifest version bumped** 0.7.1 → 0.8.0 (minor, not patch — this is a
+real feature addition, a new entity platform, not a bugfix).
+
+**Not yet tested against real or dummy TRVs**, same caveat as the rest of
+the Coordinator — built and `py_compile`-clean, but this sandbox can't
+run Home Assistant itself.
 
 ---
 *Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*

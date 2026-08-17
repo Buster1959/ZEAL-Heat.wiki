@@ -6,15 +6,18 @@
    would only ever help the one existing install, not a public one.)
 2. Port Coordinator control loop from `ashp_controller.py` — using the
    re-enable delay, not hysteresis (§5); create the per-zone override
-   switch (§5); single-switch-per-zone schema (§5). **Built,
-   `py_compile`-clean, Store-write bug fixed, not yet tested against
-   live/dummy TRVs.**
+   switch (§5); single-switch-per-zone schema (§5); `ZealRoomThermostat`
+   as each room's setpoint authority (§3.1, §5 — built 17 Aug 2026,
+   ahead of Milestone 4, superseding the boost mechanic originally
+   planned there). **Built, `py_compile`-clean, Store-write bug fixed,
+   not yet tested against live/dummy TRVs.**
 3. ~~Options Flow for zone/room/TRV/sensor management.~~ **Done** — built
    ahead of Milestone 2, more capable than originally scoped.
 4. Scheduling: data model + `async_track_time_change` firing + bundled card
    for the schedule grid, including the calendar-driven away-mode override
-   (§5), and the multi-TRV boost/propagation mechanic (§3.1). **Not
-   started.**
+   (§5). The multi-TRV boost/propagation mechanic originally planned for
+   this milestone was superseded by `ZealRoomThermostat`, built early as
+   part of Milestone 2 instead (§3.1, §5). **Not started.**
 5. Polish: diagnostics sensor, entity naming/icons, translations
    scaffolding for HACS/community readiness. Diagnostics sensor and brand
    icon **done** ahead of schedule.

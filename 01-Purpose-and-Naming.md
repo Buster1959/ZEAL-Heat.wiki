@@ -7,34 +7,40 @@ configure zones/rooms/TRVs/sensors and time-based setpoint schedules entirely
 through the native HA UI — no external AppDaemon dependency, no standalone
 webserver, no separate config-editing card to install.
 
-### 1.1 Project name: ZEAL
+### 1.1 Working name: ZEAL (draft, not final until v1)
 
-**Zoned, Efficient, Adaptive, Learning.** Chosen to reflect the project's
-scope beyond a single heat source — zoned control, multi-fuel efficiency,
-adaptive boost behaviour, and the learning/schedule-suggestion direction in
-§9 — while remaining distinct from existing HACS projects in this space
-(`zoned-heating`, `zonal-heating`, `multizone_generic_thermostat`,
+**Zoned, Efficient, Adaptive, Learning.** Currently used to reflect the
+project's scope beyond a single heat source — zoned control, multi-fuel
+efficiency, adaptive boost behaviour, and the learning/schedule-suggestion
+direction in §9 — while remaining distinct from existing HACS projects in
+this space (`zoned-heating`, `zonal-heating`, `multizone_generic_thermostat`,
 `versatile_thermostat`). Checked against GitHub/HACS/HA community search on
 2026-08-16 with no name clash found; worth a repeat check immediately before
-HACS submission (§7 milestone 6) in case of newer entrants.
+HACS submission (§7 milestone 6) in case of newer entrants — and before
+treating the name as locked in generally, since this whole project is a
+draft until v1 is tagged, naming included.
 `jmcollin78/versatile_thermostat` is not a naming clash but is the closest
 conceptual neighbour (multi-heat-source, adaptive, learning-capable,
 actively maintained, 1,000+ stars) and worth reviewing for feature
 differentiation ahead of a public release.
 
-**Rename status: repo done, domain/files/classes still pending.** The
-GitHub repo is renamed to `Buster1959/ZEAL` (was
-`Buster1959/Heating_Controller`) — `manifest.json`'s `documentation`/
-`issue_tracker` URLs updated to match. Domain (`ashp_zone_control`),
-manifest name ("ASHP Zone Control"), and class names
-(`AshpZoneCoordinator`, `AshpZoneOverrideSwitch`, `AshpZoneDemandSensor`)
-still reflect the old name — deliberately not yet touched. Agreed
-approach: keep working against the current filenames/domain/class names as
-they stand in GitHub for now; the remaining rename (files, domain string,
-config entry migration for anyone who's already set up an instance)
-happens as one deliberate pass, not gradually — a config entry's domain is
-part of its stored identity in HA, so renaming the domain string requires a
-migration path for existing installs, not just a find-and-replace.
+**Repo rename: done. Code-level rename: also done (17 Aug 2026), still
+draft.** The GitHub repo is renamed to `Buster1959/ZEAL` (was
+`Buster1959/Heating_Controller`), `manifest.json`'s `documentation`/
+`issue_tracker` URLs updated to match. As of 17 Aug 2026 the code matches
+too: domain `zeal` (was `ashp_zone_control`), folder
+`custom_components/zeal/`, manifest name "ZEAL HVAC System" (was "ASHP Zone
+Control"), and class names `ZealCoordinator`, `ZealOverrideSwitch`,
+`ZealDemandSensor`, `ZealConfigFlow`, `ZealOptionsFlow` (were
+`AshpZoneCoordinator`, `AshpZoneOverrideSwitch`, `AshpZoneDemandSensor`,
+`AshpZoneControlConfigFlow`, `AshpZoneControlOptionsFlow`). Still not
+treated as final — this project is a draft until v1 is tagged, naming
+included, and any of it may change again. **This was a breaking change**
+for anyone who'd already set up a config entry under the old
+`ashp_zone_control` domain: HA treats the domain as part of a config
+entry's stored identity, so the rename doesn't carry an existing install
+forward automatically — remove the old integration instance and add it
+fresh under `zeal`. See the Decisions Log (§5) for the full entry.
 
 
 

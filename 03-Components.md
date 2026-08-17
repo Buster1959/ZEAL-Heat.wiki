@@ -1,6 +1,6 @@
 ## 3. Components
 
-### 3.1 Backend (`custom_components/ashp_zone_control/`)
+### 3.1 Backend (`custom_components/zeal/`)
 
 - **Config Flow — built and done.** Names the integration instance only.
   A one-time `ashp_rooms.json` import step was originally planned but is
@@ -48,43 +48,71 @@
   list), rather than modelling a multi-switch-per-zone case that doesn't
   occur in practice.
 - **Entities created per zone — built:** a diagnostic `sensor`
-  (`AshpZoneDemandSensor`) exposing current demand summary, replacing the
+  (`ZealDemandSensor`) exposing current demand summary, replacing the
   old `input_text.<floor>_demanding_rooms` helper; and a manual override
-  `switch` (`AshpZoneOverrideSwitch`), replacing the old hand-created
+  `switch` (`ZealOverrideSwitch`), replacing the old hand-created
   `input_boolean.<floor>_heating_override` helper — the integration creates
   it itself per zone, no manual HA helper setup required for new installs.
-- **Multi-TRV/multi-sensor rooms — built.** The old schema was always
-  exactly one TRV and one sensor per room; the new schema allows several of
-  each. Room temperature = **average** of all active sensors in the room
-  (reduces single-sensor noise); room setpoint = **highest** setpoint among
-  the room's TRVs (any one TRV wanting it warmer makes the room
-  "demanding"). Flagged in the Decisions Log (§5) as a reasonable default
-  needing sign-off, not a verified requirement — **now signed off** per
-  conversation.
-- **Multi-TRV rooms — boost propagation (Milestone 4, not yet built).**
-  Where a room has more than one TRV, an unexpected setpoint change on any
-  one TRV (increase or decrease, treated symmetrically) will be interpreted
-  as new demand for the whole room:
+- **`ZealRoomThermostat` — built (17 Aug 2026), replaces two earlier
+  designs.** One `climate` entity per active room (`climate.py`), the
+  room's actual setpoint authority — not any individual physical TRV.
+  Physical TRVs are slaved to it: the Coordinator propagates this
+  entity's `target_temperature` to every TRV in the room whenever it
+  changes, and detects an unexpected change on any physical TRV (a human
+  adjusted it directly) by both updating this entity to match and
+  re-propagating to the room's other TRVs — so a manual change on any one
+  TRV becomes the room's setpoint everywhere, not just on the TRV someone
+  touched. This **replaces**:
+  - The earlier "room setpoint = highest setpoint among the room's TRVs"
+    default (signed off, then superseded once a real per-room entity
+    existed to be the actual authority instead).
+  - A separate planned-but-never-built 2-hour "boost" mechanic (see the
+    old design below, kept for history) — the thermostat entity is a
+    cleaner solution to the same underlying problem (what happens when
+    someone manually changes a TRV) and was built *before* Milestone 4's
+    scheduler exists specifically to avoid retrofitting boost logic onto
+    N TRVs per room after the fact.
+  - `hvac_mode` (`HEAT`/`OFF` only for now) additionally lets a room opt
+    out of demand entirely via the thermostat itself, not just the
+    existing per-room `active` toggle.
+  Multi-TRV/multi-sensor rooms otherwise unchanged: room **temperature**
+  is still the **average** of active sensors (reduces single-sensor
+  noise); it's just the **setpoint** side that moved from "highest TRV
+  value" to "read from the room's thermostat entity."
+- **Self-write loop guard — built** (not deferred to Milestone 4 as
+  originally planned, once the thermostat entity made it necessary now).
+  Every setpoint the Coordinator writes to a TRV via
+  `async_propagate_room_setpoint()` is recorded in an in-memory
+  `entity_id -> last written value` map. The state-change listener that
+  detects "unexpected" TRV changes checks incoming state against this map
+  first; a change matching the last value the Coordinator itself wrote is
+  not treated as a new manual change. Per-TRV, not per-room or global,
+  since it needs to catch any Coordinator-initiated write to that
+  specific entity regardless of which room/trigger caused it.
+
+<details>
+<summary>Superseded design: the originally-planned 2-hour boost mechanic (kept for history, not built)</summary>
+
+Where a room has more than one TRV, an unexpected setpoint change on any
+one TRV (increase or decrease, treated symmetrically) would have been
+interpreted as new demand for the whole room:
   - The new setpoint propagates to all other TRVs in the room.
   - The room enters a boost state for 2 hours from the time of the
     triggering change.
   - A further unexpected setpoint change on *any* TRV in the room while a
     boost is active resets the 2-hour window from that point, and updates
     which TRV is recorded as the trigger.
-  - At boost expiry, the Coordinator does **not** revert to a pre-boost
-    snapshot. It recomputes the room's setpoint from the active schedule as
-    it stands at expiry time (the same lookup used on every normal
-    Coordinator tick) and applies that to all TRVs in the room. This avoids
-    silently un-applying a schedule change that should have taken effect
-    during the boost window.
-- **Self-write loop guard (Milestone 4, not yet built).** Every setpoint
-  the Coordinator writes to a TRV (via boost propagation, schedule
-  application, or boost-expiry revert) will be recorded in an in-memory map
-  of last-written values per entity. The state listener that detects
-  "unexpected" TRV changes checks incoming state against this map first; a
-  change matching the last value the Coordinator itself wrote is not
-  treated as demand. Global map, not per-room, since it needs to catch any
-  Coordinator-initiated write regardless of trigger.
+  - At boost expiry, the Coordinator would recompute the room's setpoint
+    from the active schedule as it stands at expiry time, rather than
+    reverting to a pre-boost snapshot.
+
+Never built — superseded by `ZealRoomThermostat` above, which makes the
+whole "temporary boost that expires" framing unnecessary: the thermostat
+*is* the ongoing setpoint, indefinitely, until something else (eventually,
+Milestone 4's scheduler) changes it — not a 2-hour deviation from some
+other authority.
+</details>
+
 - **Anti-hunting: re-enable delay, not hysteresis — built.**
   `ashp_controller.py`'s own changelog: hysteresis was removed in favour of
   a 5-minute re-enable delay via a `last_off_time` dict, well before this
@@ -115,7 +143,7 @@
   room's discovered entities, boolean toggles).
 - **Brand icon — built and installed**, ahead of schedule. HA 2026.3+ lets
   custom integrations ship their own icon locally at
-  `custom_components/ashp_zone_control/brand/icon.png` (+ `icon@2x.png`),
+  `custom_components/zeal/brand/icon.png` (+ `icon@2x.png`),
   served through HA's own `/api/brands/integration/` proxy — no submission
   to the external `home-assistant/brands` repo needed. Spec: square PNG,
   transparent, 256×256 (+512×512 hDPI), trimmed to the subject.
@@ -175,16 +203,21 @@ code — see §5), `open_threshold_delta` (dead code, dropped). `area_id` at
 the zone level is gone too — a zone can now span multiple Areas, so it no
 longer maps 1:1 to one.
 
-Planned additions (Milestone 4, boost mechanic — not yet in the schema):
+**No longer planned** — the boost-mechanic schema fields below (`boost_active`,
+`boost_started_at`, `boost_source_trv`) are obsolete, superseded by
+`ZealRoomThermostat` (§3.1). A room's setpoint now lives on that entity's
+own state, restored across restarts via HA's standard `RestoreEntity`
+mechanism — **not** a new field in the `zones` config schema at all, so
+this doesn't need a config-entry migration the way the switch field
+rename did. The Coordinator's `_last_written_setpoint` map is real and
+built, but it's in-memory only (per-TRV, not persisted to `Store` — it
+only needs to survive between one write and the next state-change event,
+not across restarts):
 
 ```
-# per room
-boost_active: bool
-boost_started_at: timestamp | null
-boost_source_trv: entity_id | null
-
-# Coordinator in-memory only, not persisted to Store
-last_written_setpoint: { entity_id: float }
+# Coordinator in-memory only, not persisted to Store, not part of the
+# zones schema
+_last_written_setpoint: { entity_id: float }
 ```
 
 
