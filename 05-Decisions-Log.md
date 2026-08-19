@@ -404,5 +404,344 @@ silently need it and get missed.
 **Manifest version bumped** 0.8.1 → 0.9.0 (both a real bug fix and a new
 capability in one release).
 
+### `[ZEAL]` display-name suffix — added for human clarity, not as the safety mechanism
+**Context:** live testing (screenshot of an entity picker) confirmed the
+exact confusion the recursion bug above was rooted in: `ZealRoomThermostat`
+and the dummy/real TRV it controls can very plausibly share an identical
+display name (both landing on "<Room> Thermostat" - a Generic Thermostat
+helper and several real TRV integrations both commonly default to this),
+distinguishable in most UI pickers only by a small, easy-to-miss device
+subtitle.
+
+**Decision:** append `" [ZEAL]"` to `ZealRoomThermostat`'s display name -
+e.g. "Living Room Thermostat [ZEAL]". Explicitly **not** the actual
+exclusion mechanism, which remains `own_thermostat_entity_ids()` /
+`entry.platform == DOMAIN` (§ the recursion-bug entry above) - checking
+the entity registry's real owner rather than string-matching a display
+name, since the latter would silently stop working the moment someone
+renamed the entity in the UI and dropped the suffix, and the former can't
+be broken that way. `[ZEAL]` is a readability aid layered on top of an
+already-solid guard, not a replacement for it.
+
+**Technical note:** `[ZEAL]` only ever appears in the display name -
+entity_ids cannot contain brackets (HA only allows lowercase
+letters/digits/underscores), so the actual generated entity_id will have
+brackets stripped/converted by HA's own auto-slugify (something like
+`climate.living_room_thermostat_zeal`), not appear as literal text with
+brackets in it.
+
+**Manifest version bumped** 0.9.0 → 0.9.1 (cosmetic display-name change,
+no schema/behaviour change).
+
+### All-TRVs-off pump protection override — RESOLVED (implemented)
+**Finding, from live testing:** the Coordinator's demand logic never
+looked at a TRV's own state (`hvac_mode` - closed/open), only the
+temperature comparison (room sensor vs. `ZealRoomThermostat` target).
+That means if every physical valve in a zone were manually closed
+(`hvac_mode: off`), the pump could still be commanded on by the
+temperature-based calculation, pushing water around a fully closed loop
+with nowhere to go - a real dead-heading risk for the pump, independent
+of whether the software "thinks" a room wants heat.
+
+**Decision:** added `_zone_all_trvs_off()` - true only when *every* TRV
+across every active room in the zone is confirmed `state == "off"`.
+Deliberately conservative: any TRV that's unavailable, or in any state
+other than literally `"off"`, is treated as "might still be open" and
+does **not** trigger the override - it only fires when every TRV's state
+is actually known and closed, never on an uncertain reading. When it
+fires, `needs_heat` is forced to `False` for that zone regardless of what
+the temperature calculation said, and the demand sensor's
+`demanding_rooms` attribute is replaced with an explanatory line rather
+than left showing stale "demanding" reasons that are no longer being
+acted on.
+
+**Turning back off is immediate; turning back on still respects the
+re-enable delay - no separate code needed for either.** Turning a switch
+off was never delay-gated in the first place (only turning back *on* is),
+and TRVs are already tracked entities (`_register_state_listener`), so a
+valve's `hvac_mode` changing triggers a near-instant refresh the same way
+a temperature change already does - the override check runs on that very
+next evaluation, no polling delay involved. Once even one TRV moves off
+`"off"`, the override stops suppressing and `needs_heat` reverts to
+whatever the normal temperature-based calculation says, gated by the
+zone's existing `reenable_delay` exactly as before - this needed no new
+code, since forcing a switch off through this path goes through the exact
+same `_async_apply_zone_switches` logic (and therefore the same
+`_last_off_time` bookkeeping) as any other off transition.
+
+**Manifest version bumped** 0.9.1 → 0.9.2.
+
+### Startup log line now stamps the live manifest version — RESOLVED
+**Finding:** a user-reported stack trace turned out to be stale (line
+numbers didn't match any code that had actually existed at those line
+positions in the current version) - but there was no way to tell that
+from the log alone. HA's log search/viewer surfaces the whole persisted
+log file, mixing old and current entries with no visible boundary, and
+the Coordinator's own startup line didn't say which version had produced
+it.
+
+**Decision:** the startup `.info()` line now reads the version directly
+from the loaded manifest via `homeassistant.loader.async_get_integration`
+- not a hardcoded/duplicated constant, so it can never drift out of sync
+with `manifest.json` - and includes it in the log line itself:
+`"ZEAL Coordinator started (version %s): ..."`. Every future log capture
+is now unambiguously self-describing about which code produced it,
+closing exactly the gap that made the stale-trace incident hard to
+resolve quickly.
+
+**Manifest version bumped** 0.9.2 → 0.9.3.
+
+### Full startup banner — RESOLVED (implemented)
+**Context:** the single-line startup summary (0.9.3) wasn't enough - no
+clear visual boundary marking where a session starts in a scrolling raw
+log, and no room-level detail. The user restarts the whole of HA (not
+just reloads the integration) on every code change, so a startup banner
+reliably marks the start of each real testing session and is worth being
+thorough, since it only runs once per restart, not per evaluation cycle.
+
+**Decision:** `Coordinator.async_log_startup_banner()` now logs, all at
+`.info()` level (no debug logging required):
+- A `====...====` separator, top and bottom, around the whole block -
+  unmistakable when scrolling a raw log for where a session begins.
+- Per zone: whether it's actually **ACTIONED** (has a switch configured)
+  or not, its switch entity, heat source, re-enable delay, and room count
+  (active/inactive split).
+- Per active room: TRV count and entity_ids, sensor count and entity_ids,
+  and its registered `ZealRoomThermostat` entity_id.
+- Per inactive room: a one-line "excluded from demand" note.
+- A closing summary line: total zones actioned, total active rooms,
+  restored runtime state count.
+
+**Timing bug caught and fixed before it shipped, not after:** the first
+draft logged this from inside `Coordinator.async_setup()`, which runs
+*before* `hass.config_entries.async_forward_entry_setups()` in
+`__init__.py` - meaning `room_thermostats` is always empty at that point,
+since the climate platform hasn't loaded yet. Every room would have shown
+"thermostat=not yet registered" on *every single startup*, regardless of
+whether anything was actually wrong - misleading noise dressed up as a
+diagnostic. Fixed by moving the call (now `async_log_startup_banner()`,
+made public since it's called across modules) out to `__init__.py`,
+after both `async_forward_entry_setups()` and
+`async_config_entry_first_refresh()` complete - by which point every
+room's thermostat really has had the chance to register.
+
+**Manifest version bumped** 0.9.3 → 0.9.4.
+
+### Zone switch entities weren't tracked - slow self-heal after startup race — RESOLVED
+**Finding, from live logs across three separate restarts:** every
+occurrence of `"Switch ... is unavailable, skipping"` happened within
+seconds of a restart and never recurred later in the same session -
+the signature of a startup race, not an ongoing logic bug. Root cause:
+the user's dev-rig pump switches are `template:` platform entities,
+which take a moment to initialise after HA restarts (the Template
+integration has to load and evaluate its Jinja). ZEAL's Coordinator does
+its first evaluation immediately after its own platforms finish loading,
+with no guarantee that happens *after* Template has finished setting up
+those switches.
+
+That startup race alone would be minor and expected - what made it worse:
+**the zone's switch entity itself was never included in the set of
+entities ZEAL listens to for state changes** (`_register_state_listener`
+only tracked TRVs and sensors). So once the switch *did* become
+available a moment later, nothing triggered an immediate re-check -
+it just sat there until the next periodic poll, up to 60 seconds later.
+
+**Decision:** added each zone's switch entity to the tracked set. A
+switch transitioning from unavailable to available (or any other state
+change, including a manual toggle outside ZEAL) now triggers the same
+near-instant refresh that a TRV/sensor change already does, rather than
+waiting up to a minute. Also reworded the warning message itself to
+explain that this is usually transient right after a restart and
+self-corrects, versus something worth investigating if it persists -
+previously gave no indication which case applied.
+
+**Manifest version bumped** 0.9.4 → 0.9.5.
+
+### "Pump never turns off" incident — RESOLVED (not a ZEAL bug; test-harness wiring mismatch)
+**Full incident, worth recording since it spanned several exchanges:**
+live testing showed both zone switches staying off despite dashboard tiles
+showing room sensors far colder than their targets. Multiple diagnostics
+dumps and a screenshot all showed `sensor.living_room_temperature`
+correctly at `20.0°C`, while the dashboard's adjustable slider read
+`0.0°C`. Root cause, confirmed via Developer Tools → States: the user's
+test YAML defines `input_number.living_room_dummy_temperature`, which
+`sensor.living_room_temperature`'s template actually references - but the
+dashboard had, at some point while it was being rebuilt for clearer
+naming, ended up wired to a *different*, similarly-named
+`input_number.living_room` that nothing downstream reads. Two genuinely
+disconnected entities that looked like the same thing. **Confirmed not a
+ZEAL bug** - the Coordinator had been correctly reading the real
+configured sensor the entire time; the value being adjusted just wasn't
+the one connected to it. No code fix needed for the incident itself.
+
+### Per-sensor and per-math-step debug logging — RESOLVED (implemented)
+**Context, directly motivated by how long the incident above took to
+diagnose:** the existing debug logging showed each room's *final*
+setpoint/temperature/verdict, but not the individual sensor readings that
+fed into it, or the arithmetic itself - exactly the visibility that would
+have caught the incident above in seconds instead of several exchanges
+and multiple diagnostics round-trips.
+
+**Decision:** `_room_temperature` now logs every individual sensor's
+entity_id and value as it's read (`sensor %s = %s`), not just the final
+averaged result - and explicitly logs when a sensor is skipped as
+unavailable, and when more than one sensor is being averaged together.
+`_evaluate_zone` now logs which thermostat entity and which sensor
+entity_ids are being read for each room *before* showing the result, and
+states the arithmetic explicitly: `Setpoint - Temperature = X - Y = Z`,
+followed by the `> 0` / `<= 0` comparison that decides demand - not just
+the final "DEMANDING"/"satisfied" verdict as before.
+
+**Deliberately not built: a separate custom "Debug_Level 1/2/3" setting**
+(as originally suggested, modelled on the old `ashp_controller.py`'s own
+scheme). All of this new detail sits at the same standard `.debug()`
+level as everything else - HA's existing binary debug on/off (`⋮ →
+Enable debug logging`, or the `logger:` YAML block) already gates it
+completely; a second, custom-graduated verbosity control on top would
+duplicate a mechanism the platform already provides for free, consistent
+with the same reasoning that ruled out a bespoke log file/log-level
+Options Flow field earlier in this log.
+
+**Manifest version bumped** 0.9.5 → 0.9.6.
+
+### Deterministic dev/test fixture — added
+**Context:** directly motivated by the incident immediately above -
+several hours were spent debugging what turned out to be a hand-built
+test rig with two similarly-named `input_number` entities, one adjusted,
+one actually read, silently disconnected from each other.
+
+**Decision:** added `test_fixtures/dev_environment.yaml` (+ companion
+`SETUP.md`) - a single, versioned, guaranteed-consistent 2-zone/6-room
+dummy rig (`Floor1`/`Floor2` × `RoomA`/`RoomB`/`RoomC`), each room with
+exactly one `input_number` driving its temperature (no second,
+similarly-named entity to desync from), one dummy TRV
+(`generic_thermostat`), and one pump switch per floor
+(`switch.floor1_pump` "Pump Floor 1", `switch.floor2_pump` "Pump Floor
+2"). Deliberately abstract naming (`Floor1 RoomA`, not `Kitchen`) - a
+name nobody would pick for a real room can't collide with anything else
+in a real or future test instance, structurally ruling out the exact
+category of bug that motivated building this.
+
+Referenced from `TEST_PLAN.md` §2 as a faster alternative to the
+UI-only single-room walkthrough already there for multi-zone/multi-room
+testing; the UI-only path remains for anyone who wants zero YAML edits
+or just needs one quick isolated room.
+
+**Still requires one manual step outside YAML's reach:** HA Areas aren't
+YAML-configurable, and ZEAL's Options Flow discovers TRVs/sensors by
+Area - so 6 Areas still need creating and entities assigning to them by
+hand, documented step-by-step in `SETUP.md`. This can't be automated away
+by the fixture itself, only made unambiguous once done.
+
+### Companion dashboard fixture — added; one real bug caught before it shipped
+**Context:** a ready-made dashboard for the fixture (dummy TRVs and ZEAL
+thermostats side by side, per zone) was proposed and drafted. Checking it
+before storing it caught a real, easy-to-miss mistake: the Floor2
+section's "ZEAL Floor 2 Room A" tile had the right label but pointed at
+`climate.zone_1_floor1_rooma_thermostat_zeal` - Floor1's entity, not
+Floor2's. Since every room defaulted to the same 20°C, this was
+completely invisible in a screenshot - it would only have surfaced the
+first time someone adjusted Floor1 RoomA expecting it to test Floor1 in
+isolation, and watched Floor2 RoomA's tile move too. The exact shape of
+bug this whole fixture exists to prevent, just relocated from a template
+sensor to a dashboard config.
+
+**Decision:** fixed and stored as `test_fixtures/dashboard.yaml`,
+referenced from `SETUP.md`. Also surfaced a naming dependency worth
+documenting while investigating the entity_id involved: a
+`ZealRoomThermostat`'s auto-generated entity_id incorporates **both** the
+zone name and the room name, not just the room - confirmed from a real
+deployment (`climate.zone_1_floor1_rooma_thermostat_zeal`, from a zone
+named "Zone 1"). `SETUP.md` updated to recommend naming the ZEAL zones to
+match the switch naming ("Floor1"/"Floor2") for predictable entity_ids,
+and to explicitly tell a future user to double-check entity_ids if they
+adapt this dashboard rather than use it as-is - a dashboard that renders
+without error tells you nothing about whether each tile points at the
+entity its label claims.
+
+### Orphaned devices/entities never cleaned up — RESOLVED (real bug, fixed)
+**Finding:** the integration's device list showed 4 devices - "First
+Floor", "Ground Floor", "Zone 1", "Zone 2" - while Configure showed only
+2 zones actually existing ("Zone 1", "Zone 2"). "First Floor"/"Ground
+Floor" were the zone names from before the fixture-based rig replaced
+them - left behind as permanent ghost devices, still holding their old
+override switch, demand sensor, and room thermostat entities.
+
+**Root cause:** genuine gap, not user error. Home Assistant does not
+automatically remove entities or devices when a config entry's saved
+options shrink - `async_add_entities` calls only ever *add*. Nothing in
+ZEAL proactively removed a device/entity for a zone or room deleted via
+Configure, so every rename-by-remove-and-recreate (as opposed to editing
+a zone in place) left the old one behind forever, accumulating silently.
+
+**Decision:** added `_async_cleanup_orphaned_entities()` in `__init__.py`,
+run after platforms load on every setup/reload. Two checks, since they
+catch different cases:
+- **Whole zone removed:** its device (identified via
+  `(DOMAIN, f"{entry_id}_{zone_id}")`) no longer matches any zone in the
+  current config → `device_registry.async_remove_device()`, which
+  cascades to remove every entity registered under it (override switch,
+  demand sensor, every room's thermostat - all of a zone's rooms share
+  that zone's device).
+- **Room removed from a zone that still exists:** the zone's device is
+  still valid, so the check above wouldn't catch it - checked
+  independently via each `ZealRoomThermostat`'s own `unique_id`, which
+  embeds the room_id directly
+  (`f"{entry_id}_{room_id}_thermostat"`) →
+  `entity_registry.async_remove()` if that room_id is no longer current.
+
+**Self-healing for existing installs, not just future-proofing:** this
+runs on every restart, comparing against whatever's currently saved -
+so a user who already has ghost devices (as found here) gets them
+cleaned up automatically on the very next restart after updating, no
+manual device-deletion required.
+
+### Automated pytest suite — added, verified genuinely passing (not just written)
+**Context:** the dev-environment testing session on 18 Aug 2026 involved
+clicking through many TRV up/down combinations by hand across multiple
+zones/rooms - real time cost, and no way to re-check "did this still work"
+after a later code change without redoing all of it manually.
+
+**Decision:** added `tests/` - `pytest-homeassistant-custom-component`
+based unit tests against the Coordinator's actual logic
+(`_room_temperature`, `_evaluate_zone`, `_zone_all_trvs_off`,
+`own_thermostat_entity_ids`/self-write guard), using a zone/room shape
+matching the project's own `dev_environment.yaml` fixture. Covers the
+combination matrix that took real manual time to click through: room
+satisfied/demanding at the exact threshold, any-one-room-demanding
+triggering the zone, inactive rooms and `hvac_mode: off` both correctly
+excluded, the highest-TRV-setpoint fallback when a thermostat hasn't
+registered yet, the all-TRVs-off override firing only on confirmed (never
+uncertain) readings, and a direct reproduction of the self-referencing-
+TRV incident from earlier this session, confirming propagation skips it.
+
+**Actually verified, not handed over untested:** installed
+`pytest-homeassistant-custom-component` in a real clean virtualenv in the
+sandbox this was built in, copied the actual `custom_components/zeal`
+source in, and ran the suite for real - 21/21 passing in well under a
+second, including one real fix along the way (a service-call mock that
+needed HA's own "register a fake service handler" pattern instead of
+`unittest.mock.patch.object`, which fails against HA's `__slots__`-based
+`ServiceRegistry`).
+
+**Deliberately shipped as a reusable project asset, not a one-off
+debugging script** - referenced from `TEST_PLAN.md` as the fast path for
+verifying the Coordinator's own logic, with its own `tests/README.md`
+covering setup, what's covered, what isn't yet, and a norm for future
+contributors: reproduce a bug as a failing test before fixing it, so it
+can't silently regress later.
+
+### Sensor/TRV offline handling — design agreed, deferred to after Milestone 4
+**Full design captured in §7, Milestone 4.5** rather than duplicated here
+— summary: transient/self-healing (not a persistent `active=False`
+write), a stable-`notification_id` persistent notification with a
+matching recovery notice, a short debounce before treating an
+unavailable reading as a real fault, and battery-level (20%/10%)
+monitoring flagged as a companion idea for later, not designed yet.
+Deliberately sequenced after Scheduling — real Coordinator hardening,
+not new functionality, and not blocking anything else in the meantime
+since the underlying degrade-gracefully behaviour already works today;
+only the visibility (notifications) is actually missing.
+
 ---
 *Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
