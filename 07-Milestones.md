@@ -29,43 +29,52 @@
    callback per unique time-of-day rather than a per-minute poll, firing
    reuses the existing `async_propagate_room_setpoint` path unchanged.
    **Not started.**
-4.5. **Sensor/TRV offline handling** (design agreed 19 Aug 2026, deferred
-   until after Milestone 4 - hardening for the existing Coordinator, not
-   new scheduling functionality, but sequenced after it by choice). Many
+4.5. **Sensor/TRV offline handling** (design agreed 19 Aug 2026, **built
+   the same day** - moved ahead of Scheduling after all, brought forward
+   given a genuine live-deployment need: a known low-battery sensor
+   ahead of a real 2-month shadow-mode test starting 19 Aug 2026). Many
    battery TRVs/sensors will fail in the field; a room with others still
    available already degrades gracefully today (`_room_temperature`
    already skips unavailable sensors, setpoint comes from the Thermostat
-   not any one TRV) - what's missing is **visibility** when it happens,
-   and explicit handling of the *last* sensor/TRV in a room going dark.
-   **Decisions made:**
-   - **Transient/self-healing, not persistent.** A room degraded by an
-     offline entity is not written to `room.active = False` in stored
-     config - it already stops contributing to demand via existing
-     `None`-propagation logic, and resumes automatically the instant the
-     entity returns, no dangling state to remember to clear. Rejected the
-     persistent alternative (flipping the actual `active` flag) since
-     nothing currently re-evaluates that flag automatically, meaning a
-     room could get stuck permanently "off" after the hardware issue is
-     long fixed, unless separate auto-recovery logic were also built -
-     not worth the complexity for a self-healing problem.
-   - **`persistent_notification.create` with a stable, entity-derived
-     `notification_id`** (e.g. `zeal_offline_{entity_id}`) - critical, so
-     a fault persisting across many 60s cycles doesn't spam a fresh
-     notification every cycle.
-   - **A matching "back online" notification/auto-dismiss on recovery** -
-     otherwise a stale "offline" notice lingers forever after the actual
-     fix (e.g. a battery swap), and the notifications stop being trusted.
-   - **A short debounce before firing at all** - "confirmed unavailable
-     for N consecutive cycles," not the first missed read, since brief
-     unavailability during normal mesh chatter is common on
-     battery/Zigbee/Z-Wave devices and isn't a real fault.
-   - **Companion idea, not yet designed:** `battery_level` monitoring as
-     an *early* warning before full unavailability - Warn under 20%,
-     Critical under 10%. Same principle already logged in §10.4 for the
-     dew-point interlock's low-battery caution, now generalised to every
-     battery entity ZEAL depends on. Format: `"ZEAL: Zone X, Room Y,
-     Sensor/TRV Z is off-line - Room put to inactive mode"`-style message,
-     exact wording/thresholds not finalised.
+   not any one TRV) - what was missing was **visibility** when it
+   happens, and explicit handling of the *last* sensor/TRV in a room
+   going dark. **Built:**
+   - **Transient/self-healing, not persistent.** Confirmed as designed -
+     `Coordinator._async_check_entity_health()` never writes
+     `room.active`; a room degrades via existing averaging/fallback logic
+     and recovers automatically the instant the entity returns.
+   - **`persistent_notification.create`/`.dismiss` with a stable,
+     entity-derived `notification_id`** (`zeal_offline_{entity_id}`) -
+     built exactly as designed.
+   - **Time-based debounce** (`OFFLINE_DEBOUNCE_SECONDS`, default 300s) -
+     an entity must be continuously unusable for the full window before a
+     notification fires, not the first missed read. Deliberately
+     time-based rather than a cycle count, since evaluation cycles fire
+     on tracked-entity changes as well as the periodic poll and aren't
+     evenly spaced.
+   - **Message states whether other coverage remains** for that room/kind
+     (e.g. "other TRVs in this room are still active" vs. "no usable
+     TRVs remain") - a refinement beyond the original design, since a
+     single generic message couldn't distinguish an early warning from
+     an actual loss of room coverage.
+   - **Verified, not just written:** 6 new tests (debounce timing,
+     no-notification-before-threshold, no-spam-while-still-offline,
+     recovery/dismissal, both coverage-message variants) - full suite
+     31/31 passing.
+   - **Staleness detection — also built, same day.** Raised directly:
+     "Z-Wave is good for fail and response, but ZigBee not so." A dying
+     Zigbee device can stop reporting entirely while its last known value
+     still looks completely normal, unlike Z-Wave's reliable
+     "unavailable" marking. `Coordinator._get_usable_state()` now checks
+     `state.last_reported` (not `last_updated`/`last_changed`, which
+     would false-positive on a stable-but-healthy reading) against
+     `STALE_THRESHOLD_SECONDS` (default 3600s) - used everywhere a
+     reading is trusted for a real decision, not just the notification
+     system: `_room_temperature`, `_room_setpoint`, `_zone_all_trvs_off`.
+     7 more tests, full suite 38/38 passing. Not built: per-install
+     configurability of the threshold - still a single global default.
+   - **Not built:** the battery-level (20%/10%) early-warning companion
+     idea - still just an idea, not designed.
 5. Polish: diagnostics sensor, entity naming/icons, translations
    scaffolding for HACS/community readiness. Diagnostics sensor and brand
    icon **done** ahead of schedule.
