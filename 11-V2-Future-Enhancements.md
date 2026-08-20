@@ -109,6 +109,74 @@ not here — in particular:
 - The multi-fuel `heat_source` field (built, used for re-enable-delay
   suggestions today): §5's "Heat source pulled forward" entry.
 
+## Idea: periodic keep-alive ping for sleep-prone devices (e.g. Secure SRT)
+
+**Source:** conversation, 19 Aug 2026. Not built, not designed in detail
+— captured here so it isn't lost before it's ready to become a real
+decision.
+
+**The problem.** Some Z-Wave devices (Secure SRT-321 and similar) are
+designed to operate as one half of a thermostat+heating-controller pair,
+with the paired thermostat sending it regular traffic. Used standalone —
+exactly how ZEAL uses a TRV or a zone switch — that regular chatter never
+happens. After roughly 20 minutes without communication, the device goes
+to sleep and stops responding to commands until woken. The previous
+Fibaro/Lua and AppDaemon systems worked around this by actively "pinging"
+the device on every control cycle, even when nothing needed to change,
+specifically to reset its sleep timer.
+
+**Why this isn't just a footnote for one device model — it affects both
+of ZEAL's real write paths as currently built:**
+- `Coordinator.async_propagate_room_setpoint()` (TRV writes) only fires
+  when a setpoint actually *changes*. A room sitting stable for hours —
+  the normal, desired outcome of a well-tuned system — means its TRV
+  receives no traffic at all during that time.
+- `Coordinator._async_apply_zone_switches()` (switch writes) is worse for
+  this specific case: it explicitly *skips* sending anything once a
+  switch is already in the correct state ("already ON, nothing to do").
+  A zone correctly demanding heat continuously for 20+ minutes — again,
+  normal and desired — is exactly the scenario that would starve a
+  sleep-prone switch of the traffic it needs.
+
+Both behaviours are correct and efficient for well-behaved devices; both
+are precisely wrong for a device built around the opposite assumption.
+
+**Open questions, none decided yet:**
+- **Opt-in, not global.** Sending redundant traffic to every TRV/switch
+  by default would be wasteful, noisy in logs, and could plausibly cause
+  problems of its own for devices that don't expect it. This needs to be
+  a per-entity (or per-room/per-zone) flag a user deliberately enables
+  for a device they know needs it — not a default behaviour.
+- **What "ping" actually means as a command.** The old code sent a real
+  outbound command (re-asserting the current value), not a passive
+  status poll — Z-Wave sleep timers generally reset on actual
+  send/receive traffic, not on Home Assistant merely reading cached
+  state. A `homeassistant.update_entity` style refresh likely would
+  **not** achieve the same effect; re-sending `climate.set_temperature`
+  or `switch.turn_on`/`turn_off` with the *same* current value probably
+  would, but this needs confirming per-integration, not assumed
+  universal.
+- **Cadence — genuinely in tension with battery life, not a free
+  choice.** More frequent traffic solves sleep-timeout but directly
+  costs battery on any device that isn't mains-powered — the "every 15
+  minutes" suggested above was picked only against the sleep threshold,
+  without weighing this. A TRV pinged every 15 minutes rather than only
+  when its setpoint genuinely changes could plausibly turn a year-plus
+  battery life into a few months, trading one real problem for another.
+  This isn't solvable by picking a single clever interval — it needs
+  the mechanism to know which devices are actually mains-powered (where
+  frequent pinging costs nothing real) versus battery-powered (where it
+  should be avoided or kept as infrequent as the sleep threshold allows).
+  Home Assistant has no reliable, generic way to know an entity's power
+  source automatically across every integration type — this would need
+  to be a property the user declares when enabling the ping for a given
+  entity, not something inferred.
+- **Scope: TRVs, switches, or both?** The reasoning above suggests both
+  need it independently, not just one — though in practice a zone's
+  *switch* (a pump/relay) is far more likely to be mains-powered than a
+  TRV sitting on a radiator, so the battery-life tension above may only
+  really bind on the TRV side.
+
 This page is specifically for things that are still just ideas in
 conversation, not yet given a settled home elsewhere.
 
