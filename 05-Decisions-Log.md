@@ -743,5 +743,189 @@ not new functionality, and not blocking anything else in the meantime
 since the underlying degrade-gracefully behaviour already works today;
 only the visibility (notifications) is actually missing.
 
+### Milestone 4 schedule design finalised — 19 Aug 2026
+**Decisions, confirmed against a real reference (the user's prior Fibaro
+Home Center schedule: `06:00–08:00 19°C, 08:00–15:00 15°C, 15:00–22:00
+X°C, 22:00–00:00 X°C, continuing until next day's 06:00 start`):**
+
+- **Up to 4 schedule entries per room, total** (not per-day) — each
+  entry carries its own day-scope, so 4 total is the natural ceiling for
+  "up to four setpoints a day," rather than a separate per-day cap that
+  gets confusing once entries can span different day-scopes.
+- **Day-scope per entry**, one of four presets: **Every day** /
+  **Weekdays** / **Weekends** / **Individual days** (reveals a Mon–Sun
+  picker). Stored underneath as a plain resolved list of days only — the
+  preset itself isn't persisted. Re-opening an entry for editing infers
+  which preset to show as selected by comparing the resolved list against
+  each preset's implied set (all 7 → Every day; exactly Mon–Fri →
+  Weekdays; exactly Sat–Sun → Weekends; anything else → Individual days,
+  ticked accordingly). Fully deterministic, no ambiguity, one less thing
+  to keep in sync.
+- **Between entries: hold the value of whichever entry's time has most
+  recently passed, wrapping past midnight to the last entry of the
+  previous day if none in the current day yet qualify.** No explicit "end
+  time" stored — each entry only needs a start time and setpoint; the
+  next entry's start time is implicitly the previous one's end. Confirmed
+  against the Fibaro reference schedule above: `22:00–00:00` isn't really
+  a fourth bounded window in this model, it's simply "22:00's setpoint
+  holds through midnight until 06:00 starts the next entry" - exactly
+  what "hold until next entry, wrap past midnight" produces with no
+  special-casing.
+- **Time precision: hour:minute** (e.g. `06:00`), matching every other
+  time-based UI in the project.
+- **Clone/copy between rooms.** When editing a room's schedule, an option
+  to copy another room's existing entries in as a starting point. **A
+  one-time copy, not an ongoing link** — editing the copy afterward never
+  touches the source room's schedule. A synced/linked schedule (rooms
+  staying in lockstep against future edits) was explicitly not what was
+  meant and is a materially bigger feature, not built.
+
+**Schema (per room, replacing nothing - purely additive to the existing
+room dict):**
+```
+room.schedule: [
+  { time: "06:00", setpoint: 19.0, days: ["mon","tue","wed","thu","fri","sat","sun"] },
+  { time: "08:00", setpoint: 15.0, days: [...] },
+  { time: "15:00", setpoint: X,    days: [...] },
+  { time: "22:00", setpoint: X,    days: [...] },
+]
+```
+No per-entry ID needed (unlike zones/rooms, which need stable IDs since
+TRVs/sensors and other config reference them across sessions) — a room's
+schedule is always read and rewritten as one complete ordered list of
+≤4 entries during editing, the same pattern already used for
+`room.trvs`/`room.sensors`.
+
+**Firing:** one `async_track_time_change` callback per unique
+time-of-day across all rooms (not a per-minute poll), calling each
+matching room's `ZealRoomThermostat.async_set_temperature()` when its
+time and day match — reusing the existing
+`Coordinator.async_propagate_room_setpoint()` path unchanged, the same
+one manual thermostat changes already go through. No new write path
+needed; scheduling is "trigger the thing that already exists, on a
+timer."
+
+### Setpoint safety clamp — added, directly ahead of real-hardware deployment
+**Context:** raised while planning a real-home shadow-mode deployment
+(dummy switches, real TRVs/sensors, AppDaemon disabled, 19 Aug – ~19 Oct
+2026) — motivated by a specific past experience with an earlier Lua/Fibaro
+heating system: a logic bug drove a room to an extreme temperature
+overnight, undiscovered until it had already been a problem for hours.
+
+**Finding:** `ZealRoomThermostat` declares `_attr_min_temp`/
+`_attr_max_temp` (5–30°C), but this is UI-only — confirmed Home Assistant
+does not enforce it server-side on the underlying `climate.set_temperature`
+service call. Nothing in the code actually stopped an out-of-range value
+(a math bug upstream, or eventually a Milestone 4 scheduling bug) from
+reaching a real TRV unclamped.
+
+**Decision:** the same bounds are now genuinely enforced, not just
+declared, at two independent points:
+- `ZealRoomThermostat.async_set_temperature` — the entry point for any
+  value entering the system, whichever caller it comes from.
+- `Coordinator.async_propagate_room_setpoint` — the actual point of
+  real-world effect (the real TRV write), and specifically the path
+  Milestone 4's scheduling will call into, which might not always route
+  through the entity's own `async_set_temperature` first. Deliberate
+  belt-and-braces: a bug in one layer should never be the only thing
+  standing between a bad value and a real TRV.
+
+Both log a `.warning()` (not `.debug()`) when a clamp actually fires,
+since this should never happen in normal operation and is meant to stand
+out from ordinary chatter during a long unattended run. Bounds moved to
+`const.py` (`SETPOINT_MIN_TEMP`/`SETPOINT_MAX_TEMP`) as a single source
+of truth shared by both files, rather than duplicated numbers that could
+drift out of sync.
+
+**Verified, not just written:** 4 new tests (95°C, -5°C, 0°C all clamp
+correctly; a sane value like 21.5°C passes through untouched) — full
+suite 25/25 passing.
+
+### Sensor/TRV offline handling — built same-day, brought forward ahead of Scheduling
+**Context:** design was agreed and parked until after Milestone 4 earlier
+today. Reconsidered within the same session, directly ahead of a real
+2-month shadow-mode deployment (19 Aug – ~19 Oct 2026) starting the next
+day, with a known low-battery sensor already in hand - genuine, immediate
+value outweighed the original sequencing rationale.
+
+**Built exactly as designed**, full detail in §7 Milestone 4.5 rather
+than duplicated here: `Coordinator._async_check_entity_health()`,
+time-based debounce (`OFFLINE_DEBOUNCE_SECONDS`, `const.py`),
+`persistent_notification.create`/`.dismiss` with a stable
+`notification_id`, transient/self-healing (no `room.active` write).
+
+**One refinement beyond the original design:** the notification message
+now states whether other coverage remains for that room/entity-kind, not
+a single generic message — genuinely different situations ("this TRV is
+down but its sibling still covers the room" vs. "this room has lost all
+TRV coverage") warranted saying so explicitly rather than treating every
+offline event identically.
+
+**One real gap deliberately left open, not silently dropped:** staleness
+detection. This catches an entity reporting `unavailable`/`unknown`/
+missing, but not one that simply stops updating while still showing its
+last normal-looking state — a common failure mode for a dying Zigbee
+device. Flagged as a fast follow-up, not built in this pass, given the
+time pressure of shipping ahead of tomorrow's deployment.
+
+**Verified, not just written:** 6 new tests using `pytest_freezer` to
+control time precisely for the debounce window - one real test-isolation
+mistake caught and fixed along the way (the first draft reused the
+shared multi-room `floor1_zone` fixture without setting every entity's
+state, so unrelated rooms' untouched entities also crossed the debounce
+threshold and fired unintended notifications; fixed by giving each test
+its own isolated single-room zone). Full suite 31/31 passing.
+
+### Staleness detection — closed the Zigbee gap flagged in the previous entry, same session
+**Context:** raised directly - "truly fail safe... Z-Wave is good for
+fail and response, but ZigBee not so." Z-Wave reliably marks a
+dead/unreachable node `unavailable` via its own health-check and routing
+acknowledgements; Zigbee has no equivalent guarantee. A dying Zigbee
+device can simply stop reporting while Home Assistant keeps showing its
+last real value indefinitely, looking completely normal - invisible to
+every check in the codebase that only tested `state.state in
+UNAVAILABLE_STATES`. This wasn't only a gap in the offline-notification
+system (previous entry) - it meant the *actual demand calculation*
+(`_room_temperature`) could keep trusting a frozen sensor reading
+forever, silently driving real heating decisions off stale data.
+
+**Verified before designing anything:** searched to confirm
+`state.last_reported` exists and does what was needed, rather than
+assume - added to Home Assistant 2024.3+ specifically to distinguish "a
+device reported in, even with an unchanged value" from `last_updated`/
+`last_changed`, which only move when the value or an attribute actually
+changes. This distinction matters directly: using `last_updated` instead
+would have false-positived on a sensor sitting at a perfectly stable,
+genuinely healthy reading for hours - exactly the kind of over-eager
+"crying wolf" that would undermine trust in the whole feature.
+
+**Decision:** added `Coordinator._get_usable_state(entity_id)` - a single
+shared helper checking availability AND staleness together (via
+`last_reported` against `STALE_THRESHOLD_SECONDS`, default 3600s,
+`const.py`), returning the `State` or `None`. Replaced the scattered
+`state is None or state.state in UNAVAILABLE_STATES` checks with it
+everywhere a reading is *trusted* for a real decision:
+`_room_temperature`, `_room_setpoint` (TRV fallback), `_zone_all_trvs_off`
+(now also correctly refuses to confirm "off" from a stale reading,
+consistent with that method's existing documented conservatism), and the
+offline-notification health check itself. Deliberately **not** applied to
+the two write paths (`async_propagate_room_setpoint`,
+`_async_apply_zone_switches`'s switch check) - sending a command doesn't
+require having recently trusted the target's own self-reported reading,
+only that it isn't confirmed unavailable.
+
+**Verified, not just written:** 7 new tests, including one specifically
+proving the anti-false-positive property (a stable reading well under the
+threshold must NOT be flagged stale) - without that test, a naive
+implementation using the wrong timestamp field could look correct while
+actually being the very over-eager failure mode being guarded against.
+Full suite 38/38 passing.
+
+**Not built:** per-install configurability of `STALE_THRESHOLD_SECONDS` -
+still a single global default, same open item as `OFFLINE_DEBOUNCE_SECONDS`
+already carried. Reporting intervals vary enormously by device, so a
+fixed global default will eventually be wrong for someone; natural
+extension once this needs to be tuned per-install, not before.
+
 ---
 *Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
