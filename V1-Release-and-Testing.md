@@ -39,6 +39,8 @@ request.
 Passing repository workflows does not replace live heating-system validation.
 Use dummy or spare entities before real actuators and follow the repository
 [test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md).
+Record the results in the repository's
+[V1 acceptance record](https://github.com/Buster1959/ZEAL/blob/main/docs/V1_ACCEPTANCE_RECORD.md).
 
 ## HACS release gate
 
