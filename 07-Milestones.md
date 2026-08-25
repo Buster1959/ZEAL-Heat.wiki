@@ -20,15 +20,15 @@
    being restored).
 3. ~~Options Flow for zone/room/TRV/sensor management.~~ **Done** — built
    ahead of Milestone 2, more capable than originally scoped.
-4. Scheduling: data model + `async_track_time_change` firing + bundled card
-   for the schedule grid, including the calendar-driven away-mode override
-   (§5). The multi-TRV boost/propagation mechanic originally planned for
-   this milestone was superseded by `ZealRoomThermostat`, built early as
-   part of Milestone 2 instead (§3.1, §5). Design agreed 19 Aug 2026:
-   per-room `schedule: []` (not zone-level), one `async_track_time_change`
-   callback per unique time-of-day rather than a per-minute poll, firing
-   reuses the existing `async_propagate_room_setpoint` path unchanged.
-   **Not started.**
+4. ~~Scheduling and Away mode.~~ **Built through Block 8.** ZEAL now has a
+   versioned per-room seven-day model and Store, exact nearest-transition
+   runtime, visual desktop/mobile editor, one-time day/room copying, Quick
+   Change holds, bounded audit/downloads and a global Away target activated by
+   either a native Home Assistant calendar or one exact start/end period.
+   Every target reuses the canonical `ZealRoomThermostat`/Coordinator path.
+   The multi-TRV boost mechanic originally planned here was superseded by that
+   thermostat in Milestone 2. Away precedence and restart reconciliation are
+   specified in §5 and covered by automated tests.
 4.5. **Sensor/TRV offline handling** (design agreed 19 Aug 2026, **built
    the same day** - moved ahead of Scheduling after all, brought forward
    given a genuine live-deployment need: a known low-battery sensor

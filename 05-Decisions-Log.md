@@ -23,15 +23,24 @@ in either script.
 TRV setpoints at all — `ashp_controller.py` only *reads* each TRV's current
 setpoint to compare against the room sensor.
 
-**Decision:** Away/holiday mode is built as part of Milestone 4
-(Scheduling), not standalone, because both need the same new capability:
-writing a setpoint to a TRV (`climate.set_temperature`). Design: bind to a
-native HA `calendar` entity (Google Calendar, Local Calendar, CalDAV —
-whatever the user already has) rather than a custom holiday date-range
-picker. When the calendar entity's state is `on`, the scheduler forces
-every active room's setpoint to a single **global** away-setpoint (default
-12°C), overriding the time-based schedule. Scope is global rather than
-per-zone, since a holiday away-mode naturally applies to the whole house.
+**Decision:** Away/holiday mode is part of Milestone 4 (Scheduling), not
+standalone, because both use the same canonical ZEAL room-setpoint path. The
+final Block 8 design gives the administrator three mutually exclusive choices:
+**Off**, a native HA `calendar` entity (Google Calendar, Local Calendar,
+CalDAV), or one exact **start and end date/time** period. Calendar mode is
+active while the entity state is `on`; a date range is start-inclusive and
+end-exclusive in Home Assistant's configured time zone. Either active source
+forces every active room to one global Away target (default 12°C), overriding
+the time-based schedule. Scope is global rather than per-zone, since a holiday
+Away mode naturally applies to the whole house. **Built in Block 8.**
+
+The implemented precedence is: Zone Manual Override remains the highest
+actuator authority; room setpoints use Away, then an existing Quick Change
+hold, then a manual thermostat change until the next transition, then the
+weekly schedule. New Quick Change requests are rejected while Away is active.
+An existing hold is paused and resumes after Away if it has not expired.
+Restart reconciliation, calendar state changes, date boundaries, inactive-room
+exclusion and manual-change reassertion are automated-test contracts.
 
 ### Room-level active/inactive toggle — RESOLVED (implemented)
 **Finding:** Every room in `ashp_rooms.json` has `"active": true/false`,

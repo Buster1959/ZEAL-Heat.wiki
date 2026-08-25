@@ -121,26 +121,23 @@ other authority.
   default 300s), tracked per zone and persisted across restarts via
   `Store`. `hysteresis` and `open_threshold_delta` were both dead fields in
   the old `ashp_rooms.json` and are dropped from the schema entirely.
-- **Scheduling — not yet built (Milestone 4).** Built in-house rather than
-  depending on the HACS Scheduler Component, to honour the "single
-  integration" goal: a stored list of `{zone_id, room_id|null, days, time,
-  setpoint}` entries per config entry, applied via
-  `homeassistant.helpers.event.async_track_time_change`. Away/holiday mode
-  folds into this milestone rather than being built standalone, since both
-  need the same new capability (writing a setpoint to a TRV via
-  `climate.set_temperature`) — see §5.
+- **Scheduling and Away — built (Milestone 4 / Blocks 2–8).** ZEAL owns a
+  versioned per-room seven-day schedule model and Store, an exact transition
+  timer, a responsive visual editor, Quick Change holds, a bounded application
+  audit and configuration/audit downloads. All targets pass through the
+  canonical `ZealRoomThermostat` and Coordinator safety boundary. Away mode can
+  follow a native Home Assistant calendar or one exact start/end period and
+  applies one global target to active rooms only. See §5 for precedence.
 
 ### 3.2 Frontend
 
-- A **bundled custom Lovelace card** (not yet built) for the parts Options
-  Flow forms handle awkwardly — mainly the schedule grid (day × time ×
-  setpoint) and an at-a-glance zone/room overview. Registered as a frontend
-  resource by the integration itself, same pattern as Scheduler
-  Component's own card.
-- Everything else (picking entities, naming zones/rooms) uses native HA
-  selectors inside Options Flow — **built**, and turned out to cover more
-  than originally expected (area pickers, entity pickers scoped to a
-  room's discovered entities, boolean toggles).
+- A versioned, admin-only **ZEAL HTML panel is built** and registered in the
+  Home Assistant sidebar and as the integration's Configure destination. It
+  provides Overview, seven-day Schedule, Quick Change and Setup pages.
+- Setup replaces the former multi-page Options Flow for zone/Area/room and
+  equipment management. It also contains Away-mode controls and JSON
+  configuration/audit downloads. The initial Config Flow now only creates and
+  names an empty ZEAL instance.
 - **Brand icon — built and installed**, ahead of schedule. HA 2026.3+ lets
   custom integrations ship their own icon locally at
   `custom_components/zeal/brand/icon.png` (+ `icon@2x.png`),
