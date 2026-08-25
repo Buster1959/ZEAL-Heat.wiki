@@ -1,16 +1,20 @@
 ## 6. Testing plan
 
-- New Proxmox HA host, dummy/old TRVs and spare temperature sensors —
-  confirmed available.
-- Phase testing order: (1) Options Flow zone/room/TRV/sensor round-trip —
-  manually recreate the current live setup as the first real-world config,
-  (2) Coordinator control loop against dummy TRVs with fast scan interval,
-  (3) schedule firing correctness across a simulated day (once Milestone 4
-  lands), (4) HACS install-from-repo smoke test on a clean HA instance.
-- **Note:** any zone configured through the Options Flow before the
-  single-switch schema change (§5) will need its switch reassigned after
-  the updated files are dropped in — the old `switches` list key won't be
-  read by the new code.
+The current V1 gate combines automated tests, GitHub repository validation and
+live Home Assistant acceptance:
+
+1. Run the full Python suite and compile check.
+2. Require HACS and Hassfest workflows to pass.
+3. Complete Setup, scheduling, Quick Change, Away, downloads and responsive UI
+   checks using dummy equipment.
+4. Verify multiple rooms/zones, unavailable equipment, restarts and persistence.
+5. Compare at least 24 hours of intended schedules with the downloaded audit.
+6. Repeat the HACS installation smoke test on a clean Home Assistant instance.
+
+The repository's
+[TEST_PLAN.md](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md) is the
+step-by-step live procedure. [V1 Release and Testing](V1-Release-and-Testing)
+tracks the release gates.
 
 
 

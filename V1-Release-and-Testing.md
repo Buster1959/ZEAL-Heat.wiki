@@ -1,0 +1,41 @@
+# V1 Release and Testing
+
+## Current status
+
+ZEAL is pre-V1. Blocks 0–8 implement the architecture boundary, truthful
+baseline, scheduler, runtime, validated API, HTML Setup/Overview, visual
+scheduling, Quick Change, downloads/audit and Away precedence.
+
+Block 9 provides HACS metadata and validation workflows, ten setup-flow
+language files, and aligned repository/Wiki documentation. Privacy-reviewed
+ZEAL screenshots must be captured from a generic test installation. Block 10
+is the final automated and live validation, V1 version, release notes and
+reviewable merge to `main`.
+
+## Automated gates
+
+- Complete Python test suite
+- Python compile check
+- HACS repository validation workflow
+- Home Assistant Hassfest workflow
+- Translation files match the complete English schema
+
+## Live gates
+
+- Desktop and mobile UI acceptance
+- Restart and persistence reconciliation
+- Unavailable and stale equipment behavior
+- Multiple zones, rooms, TRVs and sensors
+- Physical target propagation and actuator behavior
+- 24-hour schedule and audit comparison
+- Configuration/audit export privacy review
+
+Passing repository workflows does not replace live heating-system validation.
+Use dummy or spare entities before real actuators and follow the repository
+[test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md).
+
+## HACS release gate
+
+Default HACS-store submission follows Block 10 and requires a public GitHub
+release, final manifest version and all repository validations passing. Until
+then, ZEAL can be installed as a HACS custom repository.

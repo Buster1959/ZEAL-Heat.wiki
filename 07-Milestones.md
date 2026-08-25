@@ -18,8 +18,9 @@
    (only one-of-each has actually been tested), and Store-persisted
    `_last_off_time` surviving a real restart (written, never observed
    being restored).
-3. ~~Options Flow for zone/room/TRV/sensor management.~~ **Done** — built
-   ahead of Milestone 2, more capable than originally scoped.
+3. ~~HTML Overview and Setup for zone/room/TRV/sensor management.~~ **Done.**
+   The initial Options Flow was superseded by the admin-only ZEAL panel while
+   keeping its saved configuration compatible.
 4. ~~Scheduling and Away mode.~~ **Built through Block 8.** ZEAL now has a
    versioned per-room seven-day model and Store, exact nearest-transition
    runtime, visual desktop/mobile editor, one-time day/room copying, Quick
@@ -75,15 +76,16 @@
      configurability of the threshold - still a single global default.
    - **Not built:** the battery-level (20%/10%) early-warning companion
      idea - still just an idea, not designed.
-5. Polish: diagnostics sensor, entity naming/icons, translations
-   scaffolding for HACS/community readiness. Diagnostics sensor and brand
-   icon **done** ahead of schedule.
-6. HACS submission prep: `hacs.json`, README, brands submission if desired
-   (brand images no longer need a separate submission — see §3.2). Repeat
-   the ZEAL naming clash-check (§1.1) immediately before this milestone.
+5. Polish: diagnostics sensor, entity naming/icons, translations and aligned
+   documentation. **Done except for privacy-reviewed ZEAL screenshots.** The
+   setup flow ships ten language files; the HTML panel remains English.
+6. HACS submission prep: `hacs.json`, HACS/Hassfest workflows and repository
+   documentation are **built**. Repeat the ZEAL naming clash-check (§1.1), run
+   Block 10 validation, create the V1 release and then request default-store
+   inclusion.
    **The full ZEAL rename (domain, files, class names, repo) is now
    complete** (17 Aug 2026, see §1.1/§5) - this milestone no longer
-   depends on it, just needs the remaining HACS-specific packaging work.
+   depends on it.
 7. **Adaptive schedule suggestions** (post-v1, revisit after ≥8 weeks of
    production boost history exists to learn from): boost-history logging
    with capped retention, pattern detection (≥3 occurrences, same

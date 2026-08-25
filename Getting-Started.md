@@ -1,0 +1,46 @@
+# Getting Started
+
+## What ZEAL needs
+
+- A Home Assistant Area for every room you want to control.
+- Physical climate thermostat/TRV and temperature-sensor entities assigned to
+  their room Areas.
+- One Home Assistant `switch` entity for each zone's heating actuator.
+- No other scheduler, automation or blueprint changing the same thermostat
+  setpoints.
+
+ZEAL includes its own visual scheduler and does not require Visual Climate
+Scheduler. If both integrations are installed, keep their controlled thermostat
+entities completely separate.
+
+## Install with HACS
+
+ZEAL is not yet in the default HACS store. In HACS, add
+`https://github.com/Buster1959/ZEAL` as a custom repository in the
+**Integration** category, install **ZEAL HVAC System**, then restart Home
+Assistant.
+
+For a manual installation, copy the repository's `custom_components/zeal`
+folder to `config/custom_components/zeal` and restart Home Assistant.
+
+## Add the integration
+
+1. Open **Settings → Devices & Services → Add Integration**.
+2. Search for **ZEAL HVAC System**.
+3. Give the instance a name and finish.
+4. Open **ZEAL** from the administrator sidebar.
+
+## First setup
+
+1. Open **Setup** and add a Zone/Floor.
+2. Select its single heating actuator and heat source.
+3. Review the suggested re-enable delay.
+4. Add Home Assistant Areas as rooms.
+5. Select the non-ZEAL physical thermostats/TRVs and temperature sensors for
+   each room.
+6. Mark unused rooms inactive and save.
+7. Return to **Overview** and confirm the hierarchy and equipment counts.
+
+Before connecting real heating equipment, follow the repository's
+[live test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md) with
+dummy or spare entities.

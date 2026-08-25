@@ -2,44 +2,19 @@
 
 ### 3.1 Backend (`custom_components/zeal/`)
 
-- **Config Flow — built and done.** Names the integration instance only.
-  A one-time `ashp_rooms.json` import step was originally planned but is
-  now **explicitly out of scope, not deferred** — it would only ever be
-  useful to the one existing install migrating off the old AppDaemon
-  setup, not to anyone installing this from HACS. That migration is done
-  by hand through the (already-built, already-tested) Options Flow
-  instead — see §4.
-- **Options Flow — built and working**, and more capable than originally
-  scoped. A **Zone** is a user-named group of **Rooms** (e.g. "Ground
-  Floor") with its own single heating actuator switch; a **Room** *is* an
-  HA Area assigned to exactly one Zone (an Area can only belong to one Zone
-  at a time — assigning it to a new Zone removes it from wherever it was
-  before). The flow:
-  1. **Zone menu** — add / edit / remove a zone, or finish and save.
-  2. **Pick rooms** — an `AreaSelector(multiple=True)` to choose which
-     Areas belong to this zone.
-  3. **Name & switch** — name the zone and pick its single heating actuator
-     switch.
-  4. **Heat source** — pick ASHP / modulating (condensing) boiler /
-     non-condensing boiler / other. Affects only the suggested value in
-     the next step, not anything the demand-evaluation logic does — see
-     Decisions Log (§5).
-  5. **Re-enable delay** — pre-filled with the suggested delay for the
-     heat source just picked, but a plain editable number from then on.
-  6. **Per-room entities** — TRVs (`climate`) and temperature sensors
-     (`sensor`, device_class `temperature`) are **auto-discovered** from
-     the entity/device registry for that Area, pre-ticked, with a manual
-     **active/inactive toggle per room** (see §5).
-  - The success dialog renders a full Markdown summary of everything saved
-    (Zone → switch → heat source → re-enable delay → Room → active
-    TRVs/sensors), using HA's built-in `create_entry` description
-    mechanism.
-- **Coordinator** (`DataUpdateCoordinator`) — **built**, `py_compile`-clean,
-  **not yet tested against live/dummy TRVs** (first real test is on the
-  Proxmox rig). Ports the control loop from `ashp_controller.py`: reads TRV
-  setpoints vs sensor temps per active room, decides per-zone demand,
-  drives the zone's single switch entity, subject to a re-enable delay and
-  the zone's manual override switch.
+- **Config Flow — built and deliberately minimal.** It names and creates the
+  integration instance. Setup-flow translations ship for ten languages.
+- **ZEAL HTML panel — built.** The former multi-page Options Flow has been
+  retired. The admin-only Overview and Setup pages now add, edit and remove
+  zones, Home Assistant Areas as rooms, the single actuator, heat source,
+  re-enable delay, physical TRVs/sensors and active state. Existing saved
+  config-entry options remain the source of truth, so the UI replacement did
+  not require re-entry.
+- **Coordinator** (`DataUpdateCoordinator`) — **built and covered by automated
+  tests.** It reads canonical room targets and usable sensor temperatures,
+  decides per-zone demand, propagates targets to physical TRVs and drives the
+  zone's single switch subject to safety checks, re-enable delay and Manual
+  override.
 - **Zone → single switch, always.** Confirmed against real installs: a
   shared single-pump house split into ground-floor/first-floor zones, a
   dual-pump house with one switch per zone, a hotel with one switch per
@@ -170,7 +145,7 @@ zones: [
 ]
 ```
 
-Stored via `config_entry.options` (the Options Flow's source of truth,
+Stored via `config_entry.options` (the Setup panel's source of truth,
 auto-persisted by HA, triggers an automatic reload on every save) **and**
 mirrored into a `Store` on every `async_setup_entry` call. The split is
 deliberate: `entry.options` stays "what the user configured"; `Store` is
@@ -181,7 +156,7 @@ trigger the update listener and reload in a loop.
 **Migration note (switch field, breaking):** the switch field changed from
 `switches: [<entity_id>, ...]` to `switch: <entity_id> | null` on
 2026-08-16 to match the confirmed single-switch-per-zone reality. Any zone
-already configured through the Options Flow before this change was saved
+configured through the former Options Flow before this change was saved
 under the old key and will need its switch reassigned once the new code is
 dropped in — the old list key is not read by the new code.
 
@@ -192,7 +167,7 @@ differ by heat source *today*, not just for the later thermal-learning
 feature (the 5-minute default was tuned for an ASHP specifically — see
 Decisions Log). Any zone saved before this change simply falls back to
 `HEAT_SOURCE_ASHP`'s suggested delay via `.get()` defaults in the
-Coordinator and Options Flow — no reassignment required, unlike the switch
+Coordinator and former Options Flow — no reassignment required, unlike the switch
 field above.
 
 Dropped from the original `ashp_rooms.json` schema: `hysteresis` (dead
