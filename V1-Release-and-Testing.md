@@ -12,6 +12,12 @@ ZEAL screenshots must be captured from a generic test installation. Block 10
 is the final automated and live validation, V1 version, release notes and
 reviewable merge to `main`.
 
+The project remains under PolyForm Shield throughout full testing. Hassfest
+passes, while HACS validation currently reports only that it cannot identify
+this licence. The owner has deliberately deferred the release-licence decision
+until testing is complete; both validations must pass before a default-store
+request.
+
 ## Automated gates
 
 - Complete Python test suite
