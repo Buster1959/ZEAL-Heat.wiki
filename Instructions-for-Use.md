@@ -11,6 +11,12 @@ Setup intentionally separates ZEAL's canonical room thermostats from physical
 equipment. The room thermostat/TRV picker contains only enabled, non-ZEAL
 climate entities in the selected Area. Save changes before leaving the page.
 
+To remove ZEAL from the sidebar without disabling it, clear **Show ZEAL in the
+Home Assistant sidebar** in Setup and select **Save setup**. Reopen the panel
+through **Settings → Devices & Services → ZEAL HVAC System → Configure**. With
+multiple loaded instances, the shared link remains visible while any instance
+has the option enabled.
+
 ## Schedule
 
 Choose a Zone/Floor and room. Each weekday supports up to four named changes.
@@ -58,10 +64,12 @@ and zone names and entity IDs. Review them before sharing.
 
 ## Mobile use
 
-Open ZEAL from the Home Assistant Companion app sidebar. Pages stack into one
-column. Use exact time and temperature fields when graph dragging is awkward,
-save before navigating away, and use Quick Change for routine temporary
-adjustments. Confirm the success message or updated state after each action.
+Open ZEAL from the Home Assistant Companion app sidebar, or from the
+integration's **Configure** action if the sidebar link is hidden. Pages stack
+into one column. Use exact time and temperature fields when graph dragging is
+awkward, save before navigating away, and use Quick Change for routine
+temporary adjustments. Confirm the success message or updated state after each
+action.
 
 ## Safe use
 

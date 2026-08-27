@@ -29,6 +29,9 @@ folder to `config/custom_components/zeal` and restart Home Assistant.
 2. Search for **ZEAL HVAC System**.
 3. Give the instance a name and finish.
 4. Open **ZEAL** from the administrator sidebar.
+5. If you do not want a permanent sidebar link, open **Setup**, clear **Show
+   ZEAL in the Home Assistant sidebar**, then select **Save setup**. ZEAL keeps
+   running and remains available from the integration's **Configure** action.
 
 You can add separate named ZEAL instances for separate heating systems, such as
 a boiler and an ASHP, provided their physical entities do not overlap. The ZEAL
@@ -36,6 +39,9 @@ header shows an instance selector when needed. To disable or remove only one,
 open **Settings → Devices & Services → ZEAL HVAC System**, select that named
 instance and use its three-dot menu. Deleting it leaves every other ZEAL
 instance intact.
+
+The sidebar choice is saved per instance. The single shared ZEAL link remains
+visible while any loaded instance has it enabled.
 
 ## First setup
 

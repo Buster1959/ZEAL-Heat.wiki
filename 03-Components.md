@@ -106,8 +106,9 @@ other authority.
 
 ### 3.2 Frontend
 
-- A versioned, admin-only **ZEAL HTML panel is built** and registered in the
-  Home Assistant sidebar and as the integration's Configure destination. It
+- A versioned, admin-only **ZEAL HTML panel is built** and registered as the
+  integration's Configure destination. Its optional shared sidebar link remains
+  visible while any loaded ZEAL instance requests it. It
   provides Overview, seven-day Schedule, Quick Change and Setup pages.
 - Setup replaces the former multi-page Options Flow for zone/Area/room and
   equipment management. It also contains Away-mode controls and JSON
