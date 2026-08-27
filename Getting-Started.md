@@ -60,6 +60,8 @@ visible while any loaded instance has it enabled.
 6. Mark unused rooms inactive and save.
 7. Return to **Overview** and confirm the hierarchy and equipment counts.
 
+![ZEAL Setup page showing a Zone or Floor, its actuator, canonical scheduling targets and physical room equipment](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-zone-and-room-setup-desktop.png)
+
 Before connecting real heating equipment, follow the repository's
 [live test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md) with
 dummy or spare entities.

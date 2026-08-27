@@ -23,6 +23,13 @@ instance. **Delete this ZEAL instance** permanently removes only its setup,
 schedules and audit trail after confirmation. Use **Open integration settings**
 to reach Home Assistant's native per-instance disable controls.
 
+![ZEAL Setup page showing a Zone or Floor, its actuator, canonical scheduling targets and physical room equipment](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-zone-and-room-setup-desktop.png)
+
+The lower part of Setup groups Away mode, safe downloads, the sidebar
+preference and selected-instance controls:
+
+![ZEAL Setup page showing Away mode, downloads, sidebar preference and selected-instance controls](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-away-downloads-and-instance-controls-desktop.png)
+
 ## Schedule
 
 Choose a Zone/Floor and room. Each weekday supports up to four named changes.
@@ -36,12 +43,20 @@ Use the room-copy section to copy the full week. Room identity, Area and
 physical equipment remain unchanged. Schedule changes take effect when **Save
 schedule** is selected.
 
+![ZEAL seven-day visual Schedule page for a selected Zone or Floor and room](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-seven-day-schedule-desktop.png)
+
+The expanded room-copy controls keep destination rooms grouped by Zone/Floor:
+
+![ZEAL expanded room-copy controls](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-copy-schedule-to-rooms-desktop.png)
+
 ## Quick Change
 
 Select one room, a complete Zone/Floor, several rooms or the whole house. Apply
 −1°C, +1°C or an exact 5–30°C target for two hours, four hours or until the next
 schedule transition. Cancel a room's hold to return to its eligible weekly
 target. Quick Change never edits the saved week.
+
+![ZEAL Quick Change page with room, Zone or Floor and whole-house selection](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-quick-change-desktop.png)
 
 ## Away mode
 

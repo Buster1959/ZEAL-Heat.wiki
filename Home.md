@@ -23,6 +23,7 @@ equipment and complete the live acceptance plan before unattended heating use.
 
 The main repository also contains the maintained
 [README](https://github.com/Buster1959/ZEAL#readme),
+[interface screenshots](https://github.com/Buster1959/ZEAL/tree/main/docs/images),
 [step-by-step live test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md)
 and technical documentation.
 

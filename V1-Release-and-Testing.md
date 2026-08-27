@@ -9,9 +9,10 @@ Quick Change, downloads/audit and Away precedence.
 
 Block 9 provides HACS metadata and validation workflows, ten setup-flow
 language files, and aligned repository/Wiki documentation. Privacy-reviewed
-ZEAL screenshots must be captured from a generic test installation. Block 10
-is the final automated and live validation, regression-fix pass, V1 version,
-release notes, tag and GitHub release.
+desktop screenshots from the generic test installation are now included; the
+mobile captures remain to be added. Block 10 is the final automated and live
+validation, regression-fix pass, V1 version, release notes, tag and GitHub
+release.
 
 The project remains under PolyForm Shield throughout full testing. Hassfest
 passes, while HACS validation currently reports only that it cannot identify

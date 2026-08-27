@@ -77,8 +77,9 @@
    - **Not built:** the battery-level (20%/10%) early-warning companion
      idea - still just an idea, not designed.
 5. Polish: diagnostics sensor, entity naming/icons, translations and aligned
-   documentation. **Done except for privacy-reviewed ZEAL screenshots.** The
-   setup flow ships ten language files; the HTML panel remains English.
+   documentation. **Privacy-reviewed desktop screenshots are done; mobile
+   captures remain.** The setup flow ships ten language files; the HTML panel
+   remains English.
 6. HACS submission prep: `hacs.json`, HACS/Hassfest workflows and repository
    documentation are **built**. Repeat the ZEAL naming clash-check (§1.1), run
    Block 10 validation, create the V1 release and then request default-store
