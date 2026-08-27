@@ -35,6 +35,10 @@ folder to `config/custom_components/zeal` and restart Home Assistant.
    enable the recovery checkbox and submit. The full panel also remains
    available directly at `/zeal`.
 
+ZEAL appears under **Settings → Devices & Services → Integrations**, not
+Helpers. One ZEAL entry coordinates multiple zone devices, room thermostats,
+sensors and actuators, so Home Assistant classifies it as a hub integration.
+
 You can add separate named ZEAL instances for separate heating systems, such as
 a boiler and an ASHP, provided their physical entities do not overlap. The ZEAL
 header shows an instance selector when needed. To delete only the selected one,
