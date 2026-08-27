@@ -27,9 +27,9 @@ request.
 - Home Assistant Hassfest workflow
 - Translation files match the complete English schema
 
-The current feedback branch passes 130/130 Python tests plus compilation and
-frontend JavaScript syntax checks. Affected live checks must be repeated after
-it is merged to `main`.
+The current `main` release candidate passes 130/130 Python tests plus
+compilation and frontend JavaScript syntax checks. Affected live checks must be
+repeated after every feedback fix.
 
 ## Live gates
 

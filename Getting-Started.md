@@ -35,10 +35,10 @@ folder to `config/custom_components/zeal` and restart Home Assistant.
 
 You can add separate named ZEAL instances for separate heating systems, such as
 a boiler and an ASHP, provided their physical entities do not overlap. The ZEAL
-header shows an instance selector when needed. To disable or remove only one,
-open **Settings → Devices & Services → ZEAL HVAC System**, select that named
-instance and use its three-dot menu. Deleting it leaves every other ZEAL
-instance intact.
+header shows an instance selector when needed. To delete only the selected one,
+open **Setup → ZEAL instance management**, select **Delete this ZEAL instance**
+and confirm. Deleting it leaves every other ZEAL instance intact. Use **Open
+integration settings** for Home Assistant's per-instance disable controls.
 
 The sidebar choice is saved per instance. The single shared ZEAL link remains
 visible while any loaded instance has it enabled.

@@ -17,6 +17,11 @@ through **Settings → Devices & Services → ZEAL HVAC System → Configure**. 
 multiple loaded instances, the shared link remains visible while any instance
 has the option enabled.
 
+The **ZEAL instance management** card at the bottom of Setup names the selected
+instance. **Delete this ZEAL instance** permanently removes only its setup,
+schedules and audit trail after confirmation. Use **Open integration settings**
+to reach Home Assistant's native per-instance disable controls.
+
 ## Schedule
 
 Choose a Zone/Floor and room. Each weekday supports up to four named changes.
