@@ -13,7 +13,8 @@ climate entities in the selected Area. Save changes before leaving the page.
 
 To remove ZEAL from the sidebar without disabling it, clear **Show ZEAL in the
 Home Assistant sidebar** in Setup and select **Save setup**. Reopen the panel
-through **Settings → Devices & Services → ZEAL HVAC System → Configure**. With
+directly at `/zeal`. To restore the link, open **Settings → Devices & Services
+→ ZEAL HVAC System → Configure**, enable the recovery checkbox and submit. With
 multiple loaded instances, the shared link remains visible while any instance
 has the option enabled.
 

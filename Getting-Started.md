@@ -31,7 +31,9 @@ folder to `config/custom_components/zeal` and restart Home Assistant.
 4. Open **ZEAL** from the administrator sidebar.
 5. If you do not want a permanent sidebar link, open **Setup**, clear **Show
    ZEAL in the Home Assistant sidebar**, then select **Save setup**. ZEAL keeps
-   running and remains available from the integration's **Configure** action.
+   running. To restore the link, use the integration's **Configure** action,
+   enable the recovery checkbox and submit. The full panel also remains
+   available directly at `/zeal`.
 
 You can add separate named ZEAL instances for separate heating systems, such as
 a boiler and an ASHP, provided their physical entities do not overlap. The ZEAL
