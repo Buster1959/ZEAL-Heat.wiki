@@ -2,15 +2,16 @@
 
 ## Current status
 
-ZEAL is pre-V1. Blocks 0–8 implement the architecture boundary, truthful
-baseline, scheduler, runtime, validated API, HTML Setup/Overview, visual
-scheduling, Quick Change, downloads/audit and Away precedence.
+ZEAL is a V1 release candidate on `main`, not yet the production `1.0.0`
+release. Blocks 0–8 implement the architecture boundary, truthful baseline,
+scheduler, runtime, validated API, HTML Setup/Overview, visual scheduling,
+Quick Change, downloads/audit and Away precedence.
 
 Block 9 provides HACS metadata and validation workflows, ten setup-flow
 language files, and aligned repository/Wiki documentation. Privacy-reviewed
 ZEAL screenshots must be captured from a generic test installation. Block 10
-is the final automated and live validation, V1 version, release notes and
-reviewable merge to `main`.
+is the final automated and live validation, regression-fix pass, V1 version,
+release notes, tag and GitHub release.
 
 The project remains under PolyForm Shield throughout full testing. Hassfest
 passes, while HACS validation currently reports only that it cannot identify
@@ -25,6 +26,10 @@ request.
 - HACS repository validation workflow
 - Home Assistant Hassfest workflow
 - Translation files match the complete English schema
+
+The current feedback branch passes 128/128 Python tests plus compilation and
+frontend JavaScript syntax checks. Affected live checks must be repeated after
+it is merged to `main`.
 
 ## Live gates
 

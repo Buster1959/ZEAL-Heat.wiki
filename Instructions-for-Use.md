@@ -4,7 +4,8 @@
 
 **Overview** displays the saved Zone/Floor hierarchy, rooms, actuator, heat
 source, re-enable delay and equipment counts. **Setup** edits that hierarchy.
-One Home Assistant Area can belong to only one ZEAL zone.
+One Home Assistant Area can belong to only one ZEAL zone. Each room also shows
+its latest successful ZEAL target-change time and setpoint.
 
 Setup intentionally separates ZEAL's canonical room thermostats from physical
 equipment. The room thermostat/TRV picker contains only enabled, non-ZEAL
@@ -16,7 +17,9 @@ Choose a Zone/Floor and room. Each weekday supports up to four named changes.
 Drag points for quick 15-minute/0.5°C edits or use the exact fields. The last
 target carries across midnight and empty days.
 
-Use one **Source** day and selected **Apply here** days to copy a daily pattern.
+Use one **Source** day and selected **Apply here** days to copy a daily pattern;
+**Select all days** and **Clear all days** manage every destination except the
+Source.
 Use the room-copy section to copy the full week. Room identity, Area and
 physical equipment remain unchanged. Schedule changes take effect when **Save
 schedule** is selected.
@@ -32,7 +35,8 @@ target. Quick Change never edits the saved week.
 
 Open **Setup → Away mode** and choose Off, one Home Assistant Calendar or one
 exact start/end period. The sources are mutually exclusive. Choose the global
-Away target and save; only active rooms are changed.
+Away target and save. Date/time choices use five-minute intervals. Away applies
+to every active room in all zones; no separate zone selection is needed.
 
 If you return early, select **End Away now**. Normal control resumes immediately
 without waiting for the event or saved end. While Away is active, new Quick

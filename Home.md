@@ -6,8 +6,9 @@ require Visual Climate Scheduler. The integrations can be used independently,
 but ZEAL or any other thermostat setpoint scheduler must not control the same
 thermostat entities at the same time.
 
-ZEAL is still pre-V1. Test with dummy or spare equipment and complete the live
-acceptance plan before unattended heating use.
+ZEAL is a V1 release candidate on `main`. Live regression testing is in
+progress; it is not yet the production `1.0.0` release. Test with dummy or spare
+equipment and complete the live acceptance plan before unattended heating use.
 
 ## User guides
 

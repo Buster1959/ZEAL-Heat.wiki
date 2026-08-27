@@ -33,6 +33,23 @@ Check the zone Manual override, re-enable delay, usable temperature readings,
 room active state and whether all physical valves are confirmed closed. Manual
 override deliberately prevents ZEAL from touching the actuator.
 
+## ZEAL reports an entity health warning
+
+The notification now distinguishes an entity that Home Assistant reports as
+`unavailable`/`unknown` from one whose Home Assistant state has not been
+reported for more than one hour. Both conditions must persist through a further
+five-minute debounce. Check the named entity in Developer Tools and download
+diagnostics; the notification states whether another usable TRV or sensor still
+covers the room and dismisses automatically on recovery.
+
+## A Zone/Floor temporarily disappears from Schedule
+
+Update to the current candidate. Schedule now refreshes the complete saved
+configuration whenever it is opened, and Setup allows more time for a slow
+integration reload. If the problem returns, reload the page rather than
+recreating the zone, then report the exact save sequence with redacted
+diagnostics.
+
 ## Collect useful diagnostics
 
 Enable debug logging temporarily from the ZEAL integration card, reproduce the
