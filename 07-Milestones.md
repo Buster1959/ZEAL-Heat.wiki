@@ -80,10 +80,11 @@
    documentation. **Privacy-reviewed desktop screenshots are done; mobile
    captures remain.** The setup flow ships ten language files; the HTML panel
    remains English.
-6. HACS submission prep: `hacs.json`, HACS/Hassfest workflows and repository
-   documentation are **built**. Repeat the ZEAL naming clash-check (§1.1), run
-   Block 10 validation, create the V1 release and then request default-store
-   inclusion.
+6. HACS distribution prep: `hacs.json`, one-click custom-repository
+   installation, HACS/Hassfest workflows and repository documentation are
+   **built**. Repeat the ZEAL naming clash-check (§1.1), run Block 10 validation
+   and create the V1 release. PolyForm Shield is retained, so ZEAL will remain a
+   custom HACS repository rather than request default-store inclusion.
    **The full ZEAL rename (domain, files, class names, repo) is now
    complete** (17 Aug 2026, see §1.1/§5) - this milestone no longer
    depends on it.

@@ -16,9 +16,9 @@ direction in §9 — while remaining distinct from existing HACS projects in
 this space (`zoned-heating`, `zonal-heating`, `multizone_generic_thermostat`,
 `versatile_thermostat`). Checked against GitHub/HACS/HA community search on
 2026-08-16 with no name clash found; worth a repeat check immediately before
-HACS submission (§7 milestone 6) in case of newer entrants — and before
-treating the name as locked in generally, since this whole project is a
-draft until v1 is tagged, naming included.
+the V1 public release (§7 milestone 6) in case of newer entrants — and before
+treating the name as locked in generally, since this whole project is a draft
+until v1 is tagged, naming included.
 `jmcollin78/versatile_thermostat` is not a naming clash but is the closest
 conceptual neighbour (multi-heat-source, adaptive, learning-capable,
 actively maintained, 1,000+ stars) and worth reviewing for feature

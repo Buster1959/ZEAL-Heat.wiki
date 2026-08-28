@@ -14,11 +14,11 @@ mobile captures remain to be added. Block 10 is the final automated and live
 validation, regression-fix pass, V1 version, release notes, tag and GitHub
 release.
 
-The project remains under PolyForm Shield throughout full testing. Hassfest
-passes, while HACS validation currently reports only that it cannot identify
-this licence. The owner has deliberately deferred the release-licence decision
-until testing is complete; both validations must pass before a default-store
-request.
+The project remains under PolyForm Shield. Hassfest passes, while HACS
+validation reports the expected policy failure because default-store entries
+must use an OSI-approved licence. ZEAL is intentionally distributed through
+HACS as a custom repository instead; the licence result is not an application
+code or V1 release failure.
 
 ## Automated gates
 
@@ -48,8 +48,9 @@ Use dummy or spare entities before real actuators and follow the repository
 Record the results in the repository's
 [V1 acceptance record](https://github.com/Buster1959/ZEAL/blob/main/docs/V1_ACCEPTANCE_RECORD.md).
 
-## HACS release gate
+## HACS distribution
 
-Default HACS-store submission follows Block 10 and requires a public GitHub
-release, final manifest version and all repository validations passing. Until
-then, ZEAL can be installed as a HACS custom repository.
+The V1 release requires a public GitHub release, final manifest version,
+technical validation and a successful installation/update test through ZEAL's
+custom HACS repository. ZEAL is not intended for default-store submission while
+PolyForm Shield remains its licence.

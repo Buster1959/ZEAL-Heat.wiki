@@ -15,17 +15,27 @@ entities completely separate.
 
 ## Install with HACS
 
-ZEAL is not yet in the default HACS store. In HACS, add
-`https://github.com/Buster1959/ZEAL` as a custom repository in the
-**Integration** category, install **ZEAL HVAC System**, then restart Home
-Assistant.
+ZEAL is distributed through HACS as a custom repository. It does not appear in
+the default HACS search results, but HACS still installs it and manages updates.
+
+[![Open ZEAL in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Buster1959&repository=ZEAL&category=integration)
+
+If the button is unavailable:
+
+1. Install HACS if it is not already installed, then open HACS.
+2. Select ⋮ (top right) → **Custom repositories**.
+3. Enter `https://github.com/Buster1959/ZEAL`.
+4. Select **Integration**, then select **Add**.
+5. Open **ZEAL HVAC System** in HACS and select **Download**.
+6. Restart Home Assistant.
 
 For a manual installation, copy the repository's `custom_components/zeal`
 folder to `config/custom_components/zeal` and restart Home Assistant.
 
 ## Add the integration
 
-1. Open **Settings → Devices & Services → Add Integration**.
+1. After installing and restarting, open **Settings → Devices & Services → Add
+   Integration**.
 2. Search for **ZEAL HVAC System**.
 3. Give the instance a name and finish.
 4. Open **ZEAL** from the administrator sidebar.

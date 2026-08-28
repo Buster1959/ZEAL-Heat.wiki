@@ -6,6 +6,11 @@ require Visual Climate Scheduler. The integrations can be used independently,
 but ZEAL or any other thermostat setpoint scheduler must not control the same
 thermostat entities at the same time.
 
+[![Open ZEAL in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Buster1959&repository=ZEAL&category=integration)
+
+ZEAL is distributed through HACS as a custom repository. It does not appear in
+the default HACS search results; the button opens the repository directly.
+
 ZEAL is a V1 release candidate on `main`. Live regression testing is in
 progress; it is not yet the production `1.0.0` release. Test with dummy or spare
 equipment and complete the live acceptance plan before unattended heating use.
