@@ -20,22 +20,24 @@ equipment and complete the live acceptance plan before unattended heating use.
 - [Getting Started](Getting-Started) — prerequisites, installation and first
   setup
 - [Instructions for Use](Instructions-for-Use) — Overview, Setup, Schedule,
-  Quick Change, Away, downloads and mobile use
+  Overrides, Learning, downloads and mobile use
 - [Troubleshooting](Troubleshooting) — common discovery, cache, precedence and
   actuator checks
 - [V1 Release and Testing](V1-Release-and-Testing) — current release status and
   validation gates
 
-The main repository also contains the maintained
-[README](https://github.com/Buster1959/ZEAL#readme),
-[interface screenshots](https://github.com/Buster1959/ZEAL/tree/main/docs/images),
-[step-by-step live test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md)
-and technical documentation.
+The wiki is the maintained source for user instructions and troubleshooting.
+The repository retains the concise installation/safety README, interface assets,
+technical contracts, test plans and release evidence. See
+[Documentation Ownership](Documentation-Ownership) before adding or moving a
+document.
 
 ## Architecture and project record
 
 - [Architecture and Data Model](Architecture-and-Data-Model) — current V1
   boundaries, persistence and precedence
+- [Documentation Ownership](Documentation-Ownership) — which location owns each
+  subject and how duplicate guidance is prevented
 - [Purpose and Naming](01-Purpose-and-Naming)
 - [Architecture Decision](02-Architecture-Decision)
 - [Components](03-Components)
@@ -56,9 +58,9 @@ release is complete.
 
 ## Repository and Wiki
 
-The main repository is the source of truth for code, installation instructions,
-the current data model and tests. The Wiki adds the project history and more
-readable navigation. It is a separate Git repository:
+The wiki owns current user guidance and readable project history. The main
+repository owns code-adjacent technical truth, packaging and verifiable release
+evidence. The two are separate Git repositories:
 
 ```bash
 git clone https://github.com/Buster1959/ZEAL.git

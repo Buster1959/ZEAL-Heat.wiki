@@ -1,61 +1,141 @@
-# Troubleshooting
+# ZEAL Troubleshooting
 
-## Equipment is missing from Setup
+## A thermostat or sensor is missing from Setup
 
-Confirm the entity is enabled and assigned to the selected Home Assistant Area.
-ZEAL-owned thermostats are intentionally excluded from physical-equipment
+Confirm the entity is enabled and assigned to the correct Home Assistant Area.
+ZEAL-owned room thermostats are intentionally excluded from physical equipment
 pickers. Reload ZEAL after changing registry assignments.
 
-## A save is rejected as stale
+## A saved change is rejected as stale
 
-Another browser or process saved newer data. Reload, review the current state
-and repeat the edit. ZEAL refuses to overwrite a newer revision.
+Another browser or process saved newer data. Reload the ZEAL page, review the
+current configuration and repeat the edit. The rejection prevents an old page
+from overwriting newer settings.
 
-## The weekly schedule is not controlling a room
+## A schedule did not change the target
 
-Check active Away mode first, then Quick Change and manual room-thermostat
-changes. Those sources have deliberate priority over the week. Confirm the room
-is active and has a ZEAL room thermostat.
+Check the control sources shown in ZEAL. Active Away mode takes priority over
+Quick Change and the weekly schedule. A Quick Change takes priority over the
+week. A manual room-thermostat change is respected until the next schedule
+transition during normal control. Also confirm the room is active and has a
+canonical ZEAL thermostat.
 
-## Quick Change is disabled
+## One physical thermostat did not follow another in the same room
 
-Quick Change is blocked while Away is active. Use **End Away now** or wait for
-the selected calendar/date source to end.
+Update to ZEAL 0.13.4 or later. A manual setpoint change on any configured
+physical TRV is the new room target and is propagated to the canonical ZEAL
+thermostat and every other physical TRV in that room. ZEAL's loop guard ignores
+only the immediate echo of its own service call, not a later manual selection of
+the same temperature. If a physical TRV is unavailable during propagation, ZEAL
+queues it and restores the canonical room target when it reconnects. Rapid
+changes are handled latest-first: obsolete intermediate targets are discarded,
+and delayed or out-of-order radio acknowledgements are recognised as ZEAL's own
+writes rather than fed back into the room. ZEAL waits until a physical dial has
+remained stable for five seconds before writing the final target to other TRVs;
+continuous or noisy input therefore cannot produce a battery-draining outbound
+write storm.
 
-## The panel looks stale after an update
+## A Quick Change is unavailable
 
-Restart Home Assistant and hard-refresh the browser, or fully close and reopen
-the Companion app.
+Quick Change is deliberately blocked while Away is active. End Away or wait for
+its calendar/date source to end.
 
-## The zone actuator is not changing
+## Learning has not created a suggestion
 
-Check the zone Manual override, re-enable delay, usable temperature readings,
-room active state and whether all physical valves are confirmed closed. Manual
-override deliberately prevents ZEAL from touching the actuator.
+Confirm **Setup → ZEAL Learning → Enable Schedule Adaptation** is enabled. ZEAL
+needs comparable manual changes for the same room and exact schedule period on
+three distinct dates within 21 days. Repeated changes on one date count once.
+A ZEAL-generated write, a restoration to the scheduled target or a change made
+during Away does not qualify. Editing the tested room's schedule starts a new
+room-specific evidence generation; unrelated Setup changes do not.
+
+The Learning page shows active evidence progress and the oldest evidence expiry.
+If no pattern appears, confirm the change reached a configured physical TRV or
+canonical ZEAL thermostat and was not merely ZEAL acknowledging its own write.
+
+## Learning suggested the wrong period, time or temperature
+
+Do not accept it. Expand the supporting changes and compare their original
+period and requested target. Use **Dismiss** to reject the advice, **Snooze** to
+postpone it, or **Open Schedule** to make the intended change manually. Learning
+edits only the evidenced weekday and exact period; it never includes other days
+merely because their schedules look similar.
+
+If the same misclassification can be reproduced, retain the displayed evidence
+dates and attach ordinary Home Assistant diagnostics to the issue. Review every
+explicit export before sharing because readable Learning history can reveal
+household routines.
+
+## A Learning accept or revert reports a conflict
+
+ZEAL rechecks the affected room and schedule period immediately before writing.
+If that period changed after the proposal or acceptance, ZEAL stops instead of
+overwriting newer intent. Review the current Schedule and apply the desired
+change manually. An unrelated sidebar, access-permission or Setup preference
+change should not itself invalidate the room's proposal.
+
+## Away did not follow a calendar
+
+Use a dedicated `calendar` entity and confirm its current Home Assistant state
+is `on` during the event. Reload after changing the selected entity. If you
+returned early, **End Away now** switches Away to Off and stops following the
+event until configured again.
+
+## The panel shows old text or layout after an update
+
+Restart Home Assistant, then hard-refresh the browser or fully close and reopen
+the Companion app. The panel asset is versioned, but an already open WebView can
+still retain an earlier document.
+
+## A standard user cannot see ZEAL in the sidebar
+
+Standard-user panel access requires ZEAL `0.13.6` or later. Confirm that version
+is installed, then restart Home Assistant; refreshing the browser alone does not
+replace an already registered administrator-only panel. Sign out and back in as
+the standard user, or open `/zeal` directly once, to refresh Home Assistant's
+panel list. Also confirm **Setup → Home Assistant sidebar → Show ZEAL in the Home
+Assistant sidebar** is enabled. Setup remains administrator-only. Schedule and
+Overrides appear for standard users only when their separate Setup permissions
+are enabled. When Learning is enabled, Schedule permission also includes
+viewing Learning evidence/history and deciding proposals.
+
+## The actuator does not switch
+
+Check the zone's Manual override entity first. When it is on, ZEAL deliberately
+leaves the actuator untouched. Also check the re-enable delay, room active
+state, usable sensor readings and whether every physical TRV is confirmed
+closed.
 
 ## ZEAL reports an entity health warning
 
-The notification now distinguishes an entity that Home Assistant reports as
-`unavailable`/`unknown` from one whose Home Assistant state has not been
-reported for more than one hour. Both conditions must persist through a further
-five-minute debounce. Check the named entity in Developer Tools and download
-diagnostics; the notification states whether another usable TRV or sensor still
-covers the room and dismisses automatically on recovery.
+Read the exact reason in the notification. A state of `unavailable` or
+`unknown` is reported by Home Assistant. “Has not reported a state” means the
+entity's Home Assistant `last_reported` time passed ZEAL's four-hour stale
+threshold and then remained unhealthy through the five-minute notification
+debounce. Check that entity in Developer Tools and download diagnostics. The
+notification also says whether another usable TRV or sensor still covers the
+room, and it dismisses automatically after a fresh usable state arrives.
 
-## A Zone/Floor temporarily disappears from Schedule
+## One Zone/Floor temporarily disappears from Schedule
 
-Update to the current candidate. Schedule now refreshes the complete saved
-configuration whenever it is opened, and Setup allows more time for a slow
-integration reload. If the problem returns, reload the page rather than
-recreating the zone, then report the exact save sequence with redacted
-diagnostics.
+Update to the current candidate. Entering Schedule now refreshes the complete
+saved configuration, and Setup waits longer for a slow config-entry reload.
+If it happens again, do not recreate the zone: reload the ZEAL page and attach
+redacted diagnostics with the exact save sequence to the issue report.
 
-## Collect useful diagnostics
+## Enable diagnostic logging
 
-Enable debug logging temporarily from the ZEAL integration card, reproduce the
-problem, then disable it and download diagnostics. Configuration and audit JSON
-are available separately under **ZEAL → Setup → Downloads**.
+Use **Settings → Devices & Services → ZEAL HVAC System → Enable debug logging**
+for a temporary trace. Reproduce the problem, then disable logging and download
+diagnostics. The configuration and audit downloads under **ZEAL → Setup** are
+separate and useful for comparing saved intent with target applications.
 
-Review room/zone names and entity IDs before sharing any file. Never publish
-Home Assistant credentials or access tokens. Report reproducible issues at
-<https://github.com/Buster1959/ZEAL/issues>.
+Before sharing any export, review room names, zone names and entity IDs for
+personal information. Never publish Home Assistant credentials or access
+tokens.
+
+## Report an issue
+
+Open an issue at <https://github.com/Buster1959/ZEAL/issues> with the ZEAL
+version, Home Assistant version, expected result, actual result and the smallest
+reproducible steps. Attach redacted diagnostics/audit data only when useful.

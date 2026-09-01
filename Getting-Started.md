@@ -38,7 +38,8 @@ folder to `config/custom_components/zeal` and restart Home Assistant.
    Integration**.
 2. Search for **ZEAL HVAC System**.
 3. Give the instance a name and finish.
-4. Open **ZEAL** from the administrator sidebar.
+4. Open **ZEAL** from the Home Assistant sidebar. Overview is available to every
+   signed-in user; Setup remains administrator-only.
 5. If you do not want a permanent sidebar link, open **Setup**, clear **Show
    ZEAL in the Home Assistant sidebar**, then select **Save setup**. ZEAL keeps
    running. To restore the link, use the integration's **Configure** action,

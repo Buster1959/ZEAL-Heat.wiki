@@ -28,7 +28,7 @@ code or V1 release failure.
 - Home Assistant Hassfest workflow
 - Translation files match the complete English schema
 
-The current `main` release candidate passes 131/131 Python tests plus
+The current `main` release candidate passes 168/168 Python tests plus
 compilation and frontend JavaScript syntax checks. Affected live checks must be
 repeated after every feedback fix.
 
