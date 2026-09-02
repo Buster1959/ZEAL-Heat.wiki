@@ -1,5 +1,10 @@
 # ZEAL Troubleshooting
 
+> **Heating demand or actuator problem?** Start with
+> [[Heating Demand History]]. It explains the room and zone timelines, normal
+> timing differences, Recorder checks and what evidence to collect before
+> opening a GitHub issue.
+
 ## A thermostat or sensor is missing from Setup
 
 Confirm the entity is enabled and assigned to the correct Home Assistant Area.

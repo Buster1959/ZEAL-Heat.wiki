@@ -5,6 +5,11 @@ scheduler in one Home Assistant integration. V1 is still being prepared; use
 dummy or spare equipment first and complete the live test plan before relying
 on it for unattended heating.
 
+> **Diagnosing a heating call?** Open the dedicated
+> [[Heating Demand History]] guide to compare room demand, setpoint,
+> temperature, opening sensors and the real zone actuator before reporting an
+> issue.
+
 ## Before installing
 
 - Create a Home Assistant Area for every room you want ZEAL to control.
