@@ -25,6 +25,12 @@ Use this view to answer: **Which room asked for heat when the actuator came
 on?** Binary entities appear as horizontal On/Off bars, making room calls easy
 to compare with the actuator.
 
+![Anonymised Home Assistant History view showing the Study room demand switching on at the same time as the Example Zone heating actuator](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-history-zone-demand-anonymised.png)
+
+In this real test capture, the other rooms remain Off while **Study Heat
+Demand** changes to On. The zone actuator changes to On at the same point, so
+the initiating room is immediately identifiable.
+
 ### Room History
 
 Select the icon at the right of an individual room-demand card. ZEAL opens
@@ -37,6 +43,15 @@ History with:
 - every configured window/door contact sensor.
 
 Use this view to answer: **Why did this room ask—or not ask—for heat?**
+
+![Anonymised Home Assistant History view showing Study heat demand and its zone actuator above the ZEAL thermostat target and two room-temperature traces](https://raw.githubusercontent.com/Buster1959/ZEAL/main/docs/images/zeal-history-room-anonymised.png)
+
+This real test capture shows the same demand/actuator transition above the
+temperature graph. The orange thermostat target rises just above ZEAL's
+resolved average of the two configured sensor readings, the effective room
+demand becomes On, and the actuator follows. One raw sensor is above the target
+and the other below it; the traces remain separate because Home Assistant shows
+the physical entities while ZEAL uses their usable average for its room decision.
 
 ZEAL uses the entity IDs currently registered by Home Assistant. Renaming a
 room-demand entity does not break the shortcut.
