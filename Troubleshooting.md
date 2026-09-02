@@ -106,6 +106,11 @@ leaves the actuator untouched. Also check the re-enable delay, room active
 state, usable sensor readings and whether every physical TRV is confirmed
 closed.
 
+Use the Overview History icons to compare the actual actuator with effective
+room demand, setpoint, temperature and opening-contact state. The dedicated
+[Heating Demand History](Heating-Demand-History) guide explains normal timing
+patterns and the evidence to collect before opening an issue.
+
 ## ZEAL reports an entity health warning
 
 Read the exact reason in the notification. A state of `unavailable` or

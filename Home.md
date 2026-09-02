@@ -23,6 +23,8 @@ equipment and complete the live acceptance plan before unattended heating use.
   Overrides, Learning, downloads and mobile use
 - [Troubleshooting](Troubleshooting) — common discovery, cache, precedence and
   actuator checks
+- [Heating Demand History](Heating-Demand-History) — understand room demand,
+  actuator timelines and the checks to make before reporting a fault
 - [V1 Release and Testing](V1-Release-and-Testing) — current release status and
   validation gates
 

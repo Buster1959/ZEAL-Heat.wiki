@@ -81,6 +81,12 @@ Assistant/TRV adjustments are shown as lasting until the next scheduled change;
 Quick Change shows its target and selected two-hour, four-hour or next-schedule
 duration.
 
+Select the History icon beside a zone's **Heat demand** to compare its actuator
+with every room-demand entity. Select the icon on a room-demand card to compare
+that room's ZEAL thermostat, effective demand, actuator, temperature sensors
+and opening contacts. See [Heating Demand History](Heating-Demand-History) for
+the meaning of each line and a diagnostic checklist.
+
 Setup also contains **Show ZEAL in the Home Assistant sidebar**. Clear it and
 select **Save setup** if you do not want a permanent sidebar link. ZEAL keeps
 running. To restore the link, open **Settings → Devices & Services → ZEAL HVAC
