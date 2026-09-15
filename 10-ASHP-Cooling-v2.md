@@ -192,4 +192,4 @@ whether any given room even has that problem to worry about.
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

@@ -1,17 +1,21 @@
-# ZEAL Wiki
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Buster1959/ZEAL-Heat/main/assets/zeal-heat-logo-approved.png" width="240" alt="ZEAL-Heat approved logo">
+</p>
 
-ZEAL is a self-contained Home Assistant integration for zone-based heating
+# ZEAL-Heat Wiki
+
+ZEAL-Heat is a self-contained Home Assistant integration for zone-based heating
 control, canonical room thermostats and visual weekly scheduling. It does not
 require Visual Climate Scheduler. The integrations can be used independently,
-but ZEAL or any other thermostat setpoint scheduler must not control the same
+but ZEAL-Heat or any other thermostat setpoint scheduler must not control the same
 thermostat entities at the same time.
 
-[![Open ZEAL in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Buster1959&repository=ZEAL&category=integration)
+[![Open ZEAL-Heat in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Buster1959&repository=ZEAL-Heat&category=integration)
 
-ZEAL is distributed through HACS as a custom repository. It does not appear in
+ZEAL-Heat is distributed through HACS as a custom repository. It does not appear in
 the default HACS search results; the button opens the repository directly.
 
-ZEAL is a V1 release candidate on `main`. Live regression testing is in
+ZEAL-Heat is a V1 release candidate on `main`. Live regression testing is in
 progress; it is not yet the production `1.0.0` release. Test with dummy or spare
 equipment and complete the live acceptance plan before unattended heating use.
 
@@ -65,6 +69,6 @@ repository owns code-adjacent technical truth, packaging and verifiable release
 evidence. The two are separate Git repositories:
 
 ```bash
-git clone https://github.com/Buster1959/ZEAL.git
-git clone https://github.com/Buster1959/ZEAL.wiki.git
+git clone https://github.com/Buster1959/ZEAL-Heat.git
+git clone https://github.com/Buster1959/ZEAL-Heat.wiki.git
 ```

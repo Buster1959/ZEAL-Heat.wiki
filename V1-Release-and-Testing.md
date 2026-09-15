@@ -2,7 +2,7 @@
 
 ## Current status
 
-ZEAL is a V1 release candidate on `main`, not yet the production `1.0.0`
+ZEAL-Heat is a V1 release candidate on `main`, not yet the production `1.0.0`
 release. Blocks 0–8 implement the architecture boundary, truthful baseline,
 scheduler, runtime, validated API, HTML Setup/Overview, visual scheduling,
 Quick Change, downloads/audit and Away precedence.
@@ -16,7 +16,7 @@ release.
 
 The project remains under PolyForm Shield. Hassfest passes, while HACS
 validation reports the expected policy failure because default-store entries
-must use an OSI-approved licence. ZEAL is intentionally distributed through
+must use an OSI-approved licence. ZEAL-Heat is intentionally distributed through
 HACS as a custom repository instead; the licence result is not an application
 code or V1 release failure.
 
@@ -44,13 +44,13 @@ repeated after every feedback fix.
 
 Passing repository workflows does not replace live heating-system validation.
 Use dummy or spare entities before real actuators and follow the repository
-[test plan](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md).
+[test plan](https://github.com/Buster1959/ZEAL-Heat/blob/main/TEST_PLAN.md).
 Record the results in the repository's
-[V1 acceptance record](https://github.com/Buster1959/ZEAL/blob/main/docs/V1_ACCEPTANCE_RECORD.md).
+[V1 acceptance record](https://github.com/Buster1959/ZEAL-Heat/blob/main/docs/V1_ACCEPTANCE_RECORD.md).
 
 ## HACS distribution
 
 The V1 release requires a public GitHub release, final manifest version,
-technical validation and a successful installation/update test through ZEAL's
-custom HACS repository. ZEAL is not intended for default-store submission while
+technical validation and a successful installation/update test through ZEAL-Heat's
+custom HACS repository. ZEAL-Heat is not intended for default-store submission while
 PolyForm Shield remains its licence.

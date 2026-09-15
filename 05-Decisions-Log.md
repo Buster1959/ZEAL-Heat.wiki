@@ -936,5 +936,31 @@ already carried. Reporting intervals vary enormously by device, so a
 fixed global default will eventually be wrong for someone; natural
 extension once this needs to be tuned per-install, not before.
 
+### Second rename — ZEAL → ZEAL-Heat (13 Sep 2026)
+**Context:** the working name adopted in §1.1 (`ZEAL` — repo, domain `zeal`,
+manifest name "ZEAL HVAC System") needed to distinguish itself from a sibling
+product, `ZEAL-Dry`, launching under the same family. Repo `Buster1959/ZEAL`
+renamed to `Buster1959/ZEAL-Heat`; `README.md` and every file under `docs/`
+rewritten to `ZEAL-Heat` (commit `63cddea`, "Rename documentation to
+ZEAL-Heat"); approved ZEAL-Heat brand artwork adopted the same session
+(commit `b6e7786`, "Adopt approved ZEAL-Heat branding").
+
+**Gap found and closed 15 Sep 2026:** the rename commit updated every doc file
+but missed `custom_components/zeal/manifest.json` — its `name` field was still
+the literal string `"ZEAL HVAC System"`, and `documentation`/`issue_tracker`
+still pointed at the old `Buster1959/ZEAL` URL. Since HA displays manifest
+`name` verbatim in Settings → Devices & Services and in the Add Integration
+search, this meant the README's own instruction to search for "ZEAL-Heat HVAC
+System" didn't yet match what installing users would actually find. Fixed by
+updating those three manifest fields to match. **This is metadata-only, not a
+domain change** — `domain` stays `zeal`, so no existing config entry, zone or
+schedule is affected and no reinstall is required; a Home Assistant restart
+(or integration reload) is enough to pick up the corrected name.
+
+The wiki (this repository) was also brought in line with the ZEAL-Heat rename
+in the same pass. §1 (Purpose and Naming) and this log's earlier entries are
+left as the historical record of the original `ZEAL` working name and are not
+retroactively rewritten.
+
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

@@ -4,7 +4,7 @@
 
 - **Config Flow — built and deliberately minimal.** It names and creates the
   integration instance. Setup-flow translations ship for ten languages.
-- **ZEAL HTML panel — built.** The former multi-page Options Flow has been
+- **ZEAL-Heat HTML panel — built.** The former multi-page Options Flow has been
   retired. The admin-only Overview and Setup pages now add, edit and remove
   zones, Home Assistant Areas as rooms, the single actuator, heat source,
   re-enable delay, physical TRVs/sensors and active state. Existing saved
@@ -96,7 +96,7 @@ other authority.
   default 300s), tracked per zone and persisted across restarts via
   `Store`. `hysteresis` and `open_threshold_delta` were both dead fields in
   the old `ashp_rooms.json` and are dropped from the schema entirely.
-- **Scheduling and Away — built (Milestone 4 / Blocks 2–8).** ZEAL owns a
+- **Scheduling and Away — built (Milestone 4 / Blocks 2–8).** ZEAL-Heat owns a
   versioned per-room seven-day schedule model and Store, an exact transition
   timer, a responsive visual editor, Quick Change holds, a bounded application
   audit and configuration/audit downloads. All targets pass through the
@@ -106,14 +106,14 @@ other authority.
 
 ### 3.2 Frontend
 
-- A versioned, admin-only **ZEAL HTML panel is built** and registered as the
+- A versioned, admin-only **ZEAL-Heat HTML panel is built** and registered as the
   integration's Configure destination. Its optional shared sidebar link remains
-  visible while any loaded ZEAL instance requests it. It
+  visible while any loaded ZEAL-Heat instance requests it. It
   provides Overview, seven-day Schedule, Quick Change and Setup pages.
 - Setup replaces the former multi-page Options Flow for zone/Area/room and
   equipment management. It also contains Away-mode controls and JSON
   configuration/audit downloads. The initial Config Flow now only creates and
-  names an empty ZEAL instance.
+  names an empty ZEAL-Heat instance.
 - **Brand icon — built and installed**, ahead of schedule. HA 2026.3+ lets
   custom integrations ship their own icon locally at
   `custom_components/zeal/brand/icon.png` (+ `icon@2x.png`),
@@ -196,4 +196,4 @@ _last_written_setpoint: { entity_id: float }
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

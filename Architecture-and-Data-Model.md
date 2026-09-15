@@ -1,6 +1,6 @@
 # Architecture and Data Model
 
-ZEAL is one independent Home Assistant custom integration. It owns its panel,
+ZEAL-Heat is one independent Home Assistant custom integration. It owns its panel,
 validated API, canonical room thermostat entities, schedule runtime, heating
 Coordinator, persistence and audit trail. It has no runtime dependency on
 Visual Climate Scheduler.
@@ -11,16 +11,16 @@ The authenticated-user panel sends validated, conflict-protected WebSocket
 commands. Overview is available to every signed-in user; Setup remains
 administrator-only. Administrators can explicitly grant standard users Schedule
 and Learning access and/or Quick Change access.
-Schedules resolve to a stable ZEAL room ID and canonical room thermostat. The
+Schedules resolve to a stable ZEAL-Heat room ID and canonical room thermostat. The
 Coordinator clamps the target to 5–30°C, propagates it to that room's configured
 physical TRVs, evaluates usable room sensors and controls the zone actuator.
 
 Physical TRVs never become independent schedule targets. Entity-registry
-ownership keeps ZEAL room thermostats out of physical equipment choices.
+ownership keeps ZEAL-Heat room thermostats out of physical equipment choices.
 
 ## Persistence
 
-ZEAL keeps four separate versioned data boundaries:
+ZEAL-Heat keeps four separate versioned data boundaries:
 
 - zone/Area/room/equipment hierarchy in config-entry options;
 - seven-day schedules and Away settings in the scheduler store;
@@ -46,8 +46,8 @@ all-valves-closed state forces the actuator off, and re-enabling respects the
 configured delay.
 
 The repository documents the exact current
-[architecture](https://github.com/Buster1959/ZEAL/blob/main/docs/ARCHITECTURE.md),
-[data model](https://github.com/Buster1959/ZEAL/blob/main/docs/DATA_MODEL.md) and
-[decision summary](https://github.com/Buster1959/ZEAL/blob/main/docs/DECISIONS.md).
+[architecture](https://github.com/Buster1959/ZEAL-Heat/blob/main/docs/ARCHITECTURE.md),
+[data model](https://github.com/Buster1959/ZEAL-Heat/blob/main/docs/DATA_MODEL.md) and
+[decision summary](https://github.com/Buster1959/ZEAL-Heat/blob/main/docs/DECISIONS.md).
 Those repository files are the technical contracts; this wiki page is their
 readable overview.

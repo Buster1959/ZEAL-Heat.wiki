@@ -42,7 +42,17 @@ entry's stored identity, so the rename doesn't carry an existing install
 forward automatically — remove the old integration instance and add it
 fresh under `zeal`. See the Decisions Log (§5) for the full entry.
 
+### 1.2 Second rename: ZEAL → ZEAL-Heat (13 Sep 2026)
+
+The project (repo, README, docs and brand artwork) was renamed again from
+`ZEAL` to **ZEAL-Heat**, to sit alongside its sibling product `ZEAL-Dry` under
+the shared ZEAL family. The `zeal` domain, folder and class names above were
+**not** touched by this second rename — only the repo name, display name and
+documentation. See the Decisions Log (§5, "Second rename — ZEAL → ZEAL-Heat")
+for the full entry, including a manifest metadata gap found and closed on 15
+Sep 2026. This page's naming history above is left as originally written.
+
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

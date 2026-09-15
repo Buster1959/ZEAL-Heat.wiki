@@ -12,11 +12,11 @@ live Home Assistant acceptance:
 6. Repeat the HACS installation smoke test on a clean Home Assistant instance.
 
 The repository's
-[TEST_PLAN.md](https://github.com/Buster1959/ZEAL/blob/main/TEST_PLAN.md) is the
+[TEST_PLAN.md](https://github.com/Buster1959/ZEAL-Heat/blob/main/TEST_PLAN.md) is the
 step-by-step live procedure. [V1 Release and Testing](V1-Release-and-Testing)
 tracks the release gates.
 
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

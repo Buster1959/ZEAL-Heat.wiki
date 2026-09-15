@@ -1,4 +1,4 @@
-# ZEAL Wiki
+# ZEAL-Heat Wiki
 
 ## User guides
 
@@ -30,5 +30,5 @@
 
 ---
 
-[ZEAL repository](https://github.com/Buster1959/ZEAL) ·
-[Report an issue](https://github.com/Buster1959/ZEAL/issues)
+[ZEAL-Heat repository](https://github.com/Buster1959/ZEAL-Heat) ·
+[Report an issue](https://github.com/Buster1959/ZEAL-Heat/issues)

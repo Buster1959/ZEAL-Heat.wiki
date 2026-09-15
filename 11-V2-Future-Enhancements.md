@@ -118,7 +118,7 @@ decision.
 **The problem.** Some Z-Wave devices (Secure SRT-321 and similar) are
 designed to operate as one half of a thermostat+heating-controller pair,
 with the paired thermostat sending it regular traffic. Used standalone —
-exactly how ZEAL uses a TRV or a zone switch — that regular chatter never
+exactly how ZEAL-Heat uses a TRV or a zone switch — that regular chatter never
 happens. After roughly 20 minutes without communication, the device goes
 to sleep and stops responding to commands until woken. The previous
 Fibaro/Lua and AppDaemon systems worked around this by actively "pinging"
@@ -126,7 +126,7 @@ the device on every control cycle, even when nothing needed to change,
 specifically to reset its sleep timer.
 
 **Why this isn't just a footnote for one device model — it affects both
-of ZEAL's real write paths as currently built:**
+of ZEAL-Heat's real write paths as currently built:**
 - `Coordinator.async_propagate_room_setpoint()` (TRV writes) only fires
   when a setpoint actually *changes*. A room sitting stable for hours —
   the normal, desired outcome of a well-tuned system — means its TRV
@@ -182,4 +182,4 @@ conversation, not yet given a settled home elsewhere.
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*

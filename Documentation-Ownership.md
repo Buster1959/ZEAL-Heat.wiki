@@ -20,7 +20,7 @@ and [Home](Home).
 
 ## Repository-owned subjects
 
-The main `Buster1959/ZEAL` repository remains the source of truth for material
+The main `Buster1959/ZEAL-Heat` repository remains the source of truth for material
 that must change atomically with code or be verified in CI:
 
 - code, manifests, licences and HACS packaging;
@@ -47,3 +47,12 @@ release status and links. It is not a second user manual.
 The wiki is distributed separately from downloaded integration releases. The
 repository README therefore retains the minimum installation and safety
 information needed to identify the project and reach the maintained wiki.
+
+## Sibling product
+
+ZEAL-Heat shares its brand family with [ZEAL-Dry](https://github.com/Buster1959/ZEAL-Dry)
+— airborne moisture and condensation protection for Home Assistant. The two
+are independent integrations with independent documentation sets; this
+ownership map only covers ZEAL-Heat. See ZEAL-Dry's own
+[Documentation Ownership](https://github.com/Buster1959/ZEAL-Dry/wiki/Documentation-Ownership)
+page for that project's equivalent split.

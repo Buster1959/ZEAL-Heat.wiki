@@ -19,9 +19,9 @@
    `_last_off_time` surviving a real restart (written, never observed
    being restored).
 3. ~~HTML Overview and Setup for zone/room/TRV/sensor management.~~ **Done.**
-   The initial Options Flow was superseded by the admin-only ZEAL panel while
+   The initial Options Flow was superseded by the admin-only ZEAL-Heat panel while
    keeping its saved configuration compatible.
-4. ~~Scheduling and Away mode.~~ **Built through Block 8.** ZEAL now has a
+4. ~~Scheduling and Away mode.~~ **Built through Block 8.** ZEAL-Heat now has a
    versioned per-room seven-day model and Store, exact nearest-transition
    runtime, visual desktop/mobile editor, one-time day/room copying, Quick
    Change holds, bounded audit/downloads and a global Away target activated by
@@ -82,10 +82,10 @@
    remains English.
 6. HACS distribution prep: `hacs.json`, one-click custom-repository
    installation, HACS/Hassfest workflows and repository documentation are
-   **built**. Repeat the ZEAL naming clash-check (§1.1), run Block 10 validation
-   and create the V1 release. PolyForm Shield is retained, so ZEAL will remain a
+   **built**. Repeat the ZEAL-Heat naming clash-check (§1.1), run Block 10 validation
+   and create the V1 release. PolyForm Shield is retained, so ZEAL-Heat will remain a
    custom HACS repository rather than request default-store inclusion.
-   **The full ZEAL rename (domain, files, class names, repo) is now
+   **The full ZEAL-Heat rename (domain, files, class names, repo) is now
    complete** (17 Aug 2026, see §1.1/§5) - this milestone no longer
    depends on it.
 7. **Adaptive schedule suggestions** (post-v1, revisit after ≥8 weeks of
@@ -98,4 +98,4 @@
 
 
 ---
-*Part of the [ZEAL project wiki](Home) — see [Home](Home) for the full page index.*
+*Part of the [ZEAL-Heat project wiki](Home) — see [Home](Home) for the full page index.*
