@@ -68,8 +68,9 @@ visible while any loaded instance has it enabled.
 4. Add Home Assistant Areas as rooms.
 5. Select the non-ZEAL-Heat physical thermostats/TRVs and temperature sensors for
    each room.
-6. Mark unused rooms inactive and save.
-7. Return to **Overview** and confirm the hierarchy and equipment counts.
+6. Mark permanently excluded rooms inactive. For an intermittently occupied
+   room, optionally enable occupancy setback and choose Manual or Calendar.
+7. Save, then return to **Overview** and confirm the hierarchy and equipment counts.
 
 ![ZEAL-Heat Setup page showing a Zone or Floor, its actuator, canonical scheduling targets and physical room equipment](https://raw.githubusercontent.com/Buster1959/ZEAL-Heat/main/docs/images/zeal-zone-and-room-setup-desktop.png)
 

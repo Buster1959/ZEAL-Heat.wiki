@@ -1,5 +1,22 @@
 ## 5. Decisions Log
 
+### Per-room occupancy and stay-long guest comfort — RESOLVED (implemented)
+
+**Decision:** Occupancy setback is opt-in per room and remains separate from
+`active`. An unoccupied room stays active and follows its configurable setback.
+Occupancy is manual or follows one Home Assistant calendar; a manual choice
+overrides the calendar until **Follow calendar** is selected. Calendar
+unavailability retains the persisted last state, with occupied as the no-history
+fallback.
+
+During an occupied stay, a physical TRV or canonical room-thermostat change is
+stored as an offset from the underlying weekly target. The offset follows later
+schedule transitions, updates on further guest adjustments, survives restart,
+and clears when occupancy ends. Target precedence is Away, unoccupied setback,
+Quick Change, occupied-stay comfort offset, then schedule. Existing write-echo,
+delayed-device, multi-TRV, 5–30°C clamp and actuator protections remain in the
+same canonical path. The feature is disabled by default for legacy rooms.
+
 ### Hysteresis — RESOLVED
 **Finding:** `ashp_rooms.json` still has a `hysteresis: 0.5` field per
 floor, but it's dead. `ashp_controller.py`'s own changelog: *"20th Sept

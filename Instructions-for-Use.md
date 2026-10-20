@@ -54,12 +54,17 @@ Open **ZEAL-Heat → Setup**. Add a Zone/Floor, select its single heating actuat
 heat source, then review the suggested re-enable delay. Add one or more Home
 Assistant Areas as rooms and choose the non-ZEAL-Heat physical thermostats/TRVs and
 temperature sensors in each Area. Mark unused rooms inactive and save.
+For a guest or intermittently used room, optionally enable **Use occupancy
+setback**, choose its unoccupied target, and select Manual or Home Assistant
+Calendar occupancy. Occupancy setback is separate from inactive: an unoccupied
+room stays under ZEAL-Heat control at the setback temperature.
 
 Setup and the **Modify setup** action are shown only to Home Assistant
 administrators. Setup's **Standard-user access** card lets an administrator
 separately allow standard users to use Schedule and Overrides; both are off
 until deliberately enabled. Standard users who are allowed into Overrides can
-use Quick Change, while Away Mode configuration remains administrator-only.
+use Quick Change and room occupancy controls, while Away Mode configuration
+remains administrator-only.
 Schedule permission also includes full Learning access when Learning is
 enabled: the user can inspect Learning evidence and history and can accept,
 edit and accept, snooze, dismiss or revert Schedule Adaptation proposals.
@@ -125,6 +130,27 @@ four hours or until the next schedule transition. Cancel a room's hold to return
 it to the current weekly target. The saved schedule is never edited.
 
 ![ZEAL-Heat Quick Change controls with room, Zone or Floor and whole-house selection](https://raw.githubusercontent.com/Buster1959/ZEAL-Heat/main/docs/images/zeal-quick-change-desktop.png)
+
+## Control room occupancy and guest comfort
+
+An occupancy-enabled room has **Occupied** and **Unoccupied** controls on its
+Overrides card. A calendar room also has **Follow calendar**. Calendar `on`
+means occupied; choosing Occupied or Unoccupied manually takes precedence until
+Follow calendar is selected again. If that calendar is missing or unavailable,
+ZEAL-Heat retains the last saved state, defaulting to occupied when the room has
+no previous state.
+
+While occupied, a guest can turn the ZEAL-Heat room thermostat or any physical
+TRV normally. ZEAL-Heat calculates the difference from the underlying weekly
+target, not from an already adjusted target. That comfort offset follows later
+schedule changes for the same stay, updates when the guest adjusts again,
+survives a Home Assistant restart, and clears when the room becomes unoccupied.
+The room card shows the current offset.
+
+Room-target priority is Away, unoccupied setback, Quick Change, occupied-stay
+comfort offset, then the weekly schedule. The existing target clamp, own-write
+echo filtering, delayed thermostat handling, multi-TRV synchronization and zone
+actuator safeguards still apply.
 
 ## Use Away mode
 

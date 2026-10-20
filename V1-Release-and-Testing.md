@@ -6,6 +6,8 @@ ZEAL-Heat is a V1 release candidate on `main`, not yet the production `1.0.0`
 release. Blocks 0–8 implement the architecture boundary, truthful baseline,
 scheduler, runtime, validated API, HTML Setup/Overview, visual scheduling,
 Quick Change, downloads/audit and Away precedence.
+Version 0.16.0 also adds opt-in per-room occupancy setback, manual/calendar
+occupancy and restart-safe stay-long guest comfort offsets.
 
 Block 9 provides HACS metadata and validation workflows, ten setup-flow
 language files, and aligned repository/Wiki documentation. Privacy-reviewed
@@ -28,7 +30,7 @@ code or V1 release failure.
 - Home Assistant Hassfest workflow
 - Translation files match the complete English schema
 
-The current `main` release candidate passes 168/168 Python tests plus
+The current `main` release candidate passes 192/192 Python tests plus
 compilation and frontend JavaScript syntax checks. Affected live checks must be
 repeated after every feedback fix.
 
